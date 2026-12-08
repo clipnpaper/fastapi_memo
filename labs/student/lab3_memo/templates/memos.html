@@ -20,5 +20,8 @@
          각 카드:  제목 {{ memo.title }},  내용 {{ memo.content }},  번호 #{{ memo.id }}  #}
     {# ===== TODO: 이 부분을 완성하세요 ===== #}
     <!-- TODO: for 문으로 memo 카드(div.memo)를 출력하세요 -->
+    {% for memo in memos %}<div>
+        각 카드:  제목 {{ memo.title }},  내용 {{ memo.content }},  번호 #{{ memo.id }}
+    </div> {% else %} 메모가 없을 때 {% endfor %}
 </body>
 </html>

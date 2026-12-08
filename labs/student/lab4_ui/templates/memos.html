@@ -184,6 +184,17 @@
             var content = document.getElementById('new-content').value;
             // ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
             // TODO: fetch POST /memos/ 후 새로고침
+            fetch('/memos/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title, content: content })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                window.location.reload();
+            })
+            .catch(error => alert('메모 에러: ' + error))
         }
 
         // 수정 버튼: 읽기 전용 ↔ 편집 모드 전환. 편집을 끝낼 때 updateMemo 호출 (완성되어 있음)
@@ -207,6 +218,17 @@
             var content = document.getElementById('content-' + id).value;
             // ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
             // TODO: fetch PUT /memos/ + id
+            fetch('/memos/' + id,{
+                method: 'PUT',
+                headers: { 'Content-Type' : 'application/json' },
+                body: JSON.stringify({ title: title, content: content })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                alert('메모가 업데이트되었습니다.');
+            })
+            .catch(error => alert('수정 에러: ' + error));
         }
 
         // -----------------------------------------------------------
@@ -217,6 +239,15 @@
             if (!confirm('메모를 삭제하시겠습니까?')) return;
             // ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
             // TODO: fetch DELETE /memos/ + id 후 새로고침
+            fetch('/memos/' + id, {
+                method: 'DELETE',
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data)
+                window.location.reload();
+            })
+            .catch((error) => console.error('Error:', error));
         }
 
         // -----------------------------------------------------------
@@ -225,6 +256,16 @@
         function logout() {
             // ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
             // TODO: fetch POST /logout 후 window.location.href = '/'
+            fetch('/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                window.location.href = '/';
+            })
+            .catch((error) => console.error('Error:', error));
         }
     </script>
 </head>
