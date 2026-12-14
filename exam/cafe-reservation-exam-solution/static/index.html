@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!--
+==============================================================
+ STEP 8. SPA 화면 (index.html · style.css · app.js)  ·  static/index.html
+==============================================================
+ 📍 학습 순서 : STEP 1 준비 → 2 DB 연결 → 3 모델 → 4 스키마 → 5 CRUD → 6 API 라우터 → 7 앱 조립 → 8 SPA 화면 → 9 실행·테스트
+ 🎯 이 파일의 역할 : SPA 의 단 하나의 HTML 페이지 (예약 폼 + 예약 목록)
+ 🔗 함께 보는 파일 : static/style.css, static/app.js
+ 📖 교안 : 교안.html 의 'STEP 8' 탭
+==============================================================
+-->
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>코린이 카페 자리 예약</title>
+    <!-- CSS : main.py 가 static 폴더를 /static 주소로 제공합니다 -->
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>코린이 카페 자리 예약</h1>
+      <p>예약 등록 · 조회 · 수정 · 취소를 한 페이지에서 (SPA)</p>
+    </header>
+
+    <!-- 알림 메시지 영역 : app.js 가 성공 · 오류 문구를 넣습니다
+         role="status" : 화면낭독기가 바뀐 문구를 읽어 줌 -->
+    <p id="message" class="message" role="status" hidden></p>
+
+    <main class="layout">
+      <!-- ① 예약 폼 (HTML 폼 7-10 을 가져와 SPA 용으로 바꾼 것)
+           action 이 없습니다 → 제출하면 페이지가 이동하지 않고 app.js 가 fetch 로 API 에 보냅니다
+           novalidate 를 쓰지 않았으므로 브라우저 검사(required · pattern)가 먼저 동작합니다 -->
+      <section class="card">
+        <h2 id="form-title">새 예약</h2>
+        <form id="reservation-form">
+          <fieldset>
+            <legend>예약자 정보</legend>
+            <div class="field">
+              <label for="name">이름 (필수)</label>
+              <input type="text" id="name" name="name" required maxlength="50" />
+            </div>
+            <div class="field">
+              <label for="phone">전화번호 (010-1234-5678)</label>
+              <input type="tel" id="phone" name="phone" required pattern="[0-9]{3}-[0-9]{4}-[0-9]{4}" />
+            </div>
+            <div class="field">
+              <label for="email">이메일</label>
+              <input type="email" id="email" name="email" placeholder="corin@example.com" />
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>예약 내용</legend>
+            <!-- 폼 7-10 의 day · at 을 DB 컬럼 이름에 맞춰 visit_date · visit_time 으로 변경 -->
+            <div class="field">
+              <label for="visit_date">날짜</label>
+              <input type="date" id="visit_date" name="visit_date" required />
+            </div>
+            <div class="field">
+              <label for="visit_time">시간 (09:00 ~ 21:00, 30분 단위)</label>
+              <input type="time" id="visit_time" name="visit_time" min="09:00" max="21:00" step="1800" required />
+            </div>
+            <div class="field">
+              <label for="people">인원</label>
+              <input type="number" id="people" name="people" min="1" max="8" value="2" required />
+            </div>
+            <p class="label">좌석</p>
+            <div class="radios">
+              <input type="radio" id="seat-window" name="seat" value="window" checked />
+              <label for="seat-window">창가</label>
+              <input type="radio" id="seat-table" name="seat" value="table" />
+              <label for="seat-table">테이블</label>
+              <input type="radio" id="seat-terrace" name="seat" value="terrace" />
+              <label for="seat-terrace">테라스</label>
+            </div>
+            <div class="field">
+              <label for="menu">미리 주문 (선택)</label>
+              <select id="menu" name="menu">
+                <option value="">선택 안 함</option>
+                <option value="americano">아메리카노</option>
+                <option value="latte">카페라떼</option>
+                <option value="cake">치즈 케이크</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="memo">요청 사항 (최대 100자)</label>
+              <textarea id="memo" name="memo" rows="3" maxlength="100"></textarea>
+            </div>
+          </fieldset>
+
+          <div class="agree">
+            <input type="checkbox" id="agree" name="agree" required />
+            <label for="agree">개인정보 수집에 동의합니다 (필수)</label>
+          </div>
+
+          <div class="buttons">
+            <!-- submit : 등록 모드에서는 '예약하기', 수정 모드에서는 '수정 완료' 로 글자가 바뀝니다 -->
+            <button type="submit" id="submit-btn">예약하기</button>
+            <!-- 수정 취소 : 수정 모드일 때만 보입니다 (hidden 속성으로 숨김) -->
+            <button type="button" id="cancel-btn" class="secondary" hidden>수정 취소</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ② 예약 목록 (HTML 표 5-8 스타일) : app.js 가 API 에서 받아 와서 tbody 를 채웁니다 -->
+      <section class="card">
+        <h2>예약 목록</h2>
+        <div class="toolbar">
+          <label for="filter-date">날짜로 보기</label>
+          <input type="date" id="filter-date" />
+          <button type="button" id="show-all-btn" class="secondary">전체 보기</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">날짜</th>
+                <th scope="col">시간</th>
+                <th scope="col">이름</th>
+                <th scope="col">인원</th>
+                <th scope="col">좌석</th>
+                <th scope="col">메뉴</th>
+                <th scope="col">관리</th>
+              </tr>
+            </thead>
+            <!-- id="reservation-rows" : app.js 가 이 안에 tr 을 만들어 넣습니다 -->
+            <tbody id="reservation-rows"></tbody>
+          </table>
+        </div>
+        <!-- 예약이 하나도 없을 때 보여 줄 문구 -->
+        <p id="empty" class="empty" hidden>예약이 없습니다.</p>
+      </section>
+    </main>
+
+    <!-- JavaScript : 화면과 API 를 연결하는 SPA 의 두뇌 (body 맨 끝에서 불러와 HTML 이 다 그려진 뒤 실행) -->
+    <script src="/static/app.js"></script>
+  </body>
+</html>
