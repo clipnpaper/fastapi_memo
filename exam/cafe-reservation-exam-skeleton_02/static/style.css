@@ -1,0 +1,185 @@
+/*
+  ==============================================================
+   STEP 8. SPA 화면 (index.html · style.css · app.js)  ·  static/style.css
+  ==============================================================
+   📍 학습 순서 : STEP 1 준비 → 2 DB 연결 → 3 모델 → 4 스키마 → 5 CRUD → 6 API 라우터 → 7 앱 조립 → 8 SPA 화면 → 9 실행·테스트
+   🎯 이 파일의 역할 : SPA 화면 디자인
+   🔗 함께 보는 파일 : static/index.html
+   📖 교안 : 교안.html 의 'STEP 8' 탭
+  ==============================================================
+*/
+/* 공통 색상을 변수로 : var(--blue) 처럼 꺼내 씁니다 (한 곳만 바꾸면 전체 색 변경) */
+:root {
+  --blue: #2563eb;
+  --purple: #7c3aed;
+  --line: #d6dbf0;
+  --soft: #f3f0ff;
+  --text: #1c1a3f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0 16px 40px;
+  font-family: sans-serif;
+  color: var(--text);
+  background-color: #f8f9ff;
+}
+
+/* 상단 제목 영역 */
+.top {
+  text-align: center;
+  padding: 24px 0 8px;
+}
+.top h1 {
+  margin: 0;
+  color: var(--blue);
+}
+.top p {
+  margin: 6px 0 0;
+  color: #666;
+}
+
+/* 두 칸 배치 : 넓은 화면은 폼 | 목록 나란히, 좁은 화면은 위아래 (CSS 과정 3장 Flexbox) */
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+.card {
+  flex: 1 1 420px;
+  background-color: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.card h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+/* 폼 (HTML 폼 7-10 의 스타일) */
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 0 0 14px;
+}
+legend {
+  font-weight: bold;
+  color: var(--blue);
+}
+.field label,
+.label {
+  display: block;
+  margin: 8px 0 4px;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--purple);
+}
+.radios label {
+  margin-right: 10px;
+}
+.agree {
+  margin: 4px 0 12px;
+}
+
+/* 버튼 */
+button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--blue);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(1.1);
+}
+button.secondary {
+  background-color: #9ca3af;
+}
+button.danger {
+  background-color: #e11d48;
+}
+button.small {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* 알림 메시지 : 성공은 파랑, 오류는 빨강 */
+.message {
+  max-width: 1100px;
+  margin: 0 auto 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #eaf1ff;
+  color: var(--blue);
+  white-space: pre-line;
+}
+.message.error {
+  background-color: #ffe4e6;
+  color: #be123c;
+}
+
+/* 목록 표 (HTML 표 5-8 의 스타일) */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 7px 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+thead th {
+  background-color: var(--blue);
+  color: white;
+}
+tbody tr:nth-child(even) {
+  background-color: var(--soft);
+}
+tbody tr:hover {
+  background-color: #e0e7ff;
+}
+/* 지금 수정 중인 행 강조 */
+tbody tr.editing {
+  outline: 2px solid var(--purple);
+}
+td .small + .small {
+  margin-left: 4px;
+}
+.empty {
+  text-align: center;
+  color: #888;
+}

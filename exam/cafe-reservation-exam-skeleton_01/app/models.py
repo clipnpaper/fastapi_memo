@@ -16,7 +16,7 @@ from .database import Base
 
 class Reservation(Base):
     # ⑥ TODO: DB 안의 테이블 이름을 "reservations" 로 지정하는 클래스 변수
-    __table__ = "reservations"
+    __tablename__ = "reservations"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)   # (제공) 자동 증가 기본 키
     name: Mapped[str] = mapped_column(String(50))                     # (제공)
