@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FashionRAG 실습 가이드 — 06. 멀티모달 AI 활용</title>
+<style>
+  :root{
+    --green:#38761D; --green-2:#4E8F31; --green-soft:#EAF3E4; --green-line:#CFE3C4;
+    --ink:#1F2421; --muted:#5D665F; --line:#E3E6E1; --paper:#FBFCFA; --card:#FFFFFF;
+    --amber:#B7791F; --amber-soft:#FFF6E0; --red:#B23B3B; --red-soft:#FCEDED; --blue:#2C5D8A; --blue-soft:#EAF1F8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+       color:var(--ink);background:var(--paper);line-height:1.7;font-size:15.5px}
+  .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  nav{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:24px 18px}
+  nav .brand{font-weight:800;color:var(--green);font-size:17px;letter-spacing:-.3px}
+  nav .sub{color:var(--muted);font-size:12.5px;margin:2px 0 18px}
+  nav a{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+  nav a:hover{background:var(--green-soft)}
+  nav a.active{background:var(--green);color:#fff}
+  nav a .n{flex:0 0 auto;font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 5px;opacity:.75}
+  nav .group{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:16px 10px 6px}
+  .progress{margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+  .bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .25s}
+  main{max-width:960px;padding:40px 48px 120px}
+  header.hero{background:var(--green);color:#fff;border-radius:16px;padding:30px 34px;margin-bottom:28px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:20px;font-size:12.5px;margin-bottom:10px}
+  .hero h1{margin:0 0 8px;font-size:28px;letter-spacing:-.6px}
+  .hero p{margin:0;opacity:.92}
+  .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+  .meta div{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;font-size:13px}
+  .meta b{display:block;font-size:17px}
+  section{margin:44px 0 0;scroll-margin-top:20px}
+  h2{font-size:22px;letter-spacing:-.4px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  h2 .step{background:var(--green);color:#fff;font-size:12px;padding:3px 9px;border-radius:6px}
+  h2 .pts{margin-left:auto;font-size:13px;color:var(--green);border:1px solid var(--green-line);background:var(--green-soft);padding:2px 10px;border-radius:20px;font-weight:600}
+  .lead{color:var(--muted);margin:0 0 16px}
+  h3{font-size:16px;margin:22px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:12px 0}
+  .files{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+  .file{font-family:Consolas,"D2Coding",monospace;font-size:13px;background:var(--blue-soft);color:var(--blue);padding:2px 9px;border-radius:6px}
+  code.k{font-family:Consolas,"D2Coding",monospace;font-size:13.5px;background:#F1F3EF;padding:1px 6px;border-radius:5px}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+  ol.steps>li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;border-bottom:1px dashed var(--line)}
+  ol.steps>li:last-child{border-bottom:0}
+  ol.steps>li::before{content:counter(s);position:absolute;left:8px;top:10px;width:26px;height:26px;border-radius:50%;
+       background:var(--green-soft);color:var(--green);font-weight:700;display:grid;place-items:center;font-size:13px;border:1px solid var(--green-line)}
+  ol.steps li b{color:var(--ink)}
+  ol.steps ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
+  .callout{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:14.5px}
+  .callout.check{background:var(--green-soft);border-left:4px solid var(--green)}
+  .callout.warn{background:var(--red-soft);border-left:4px solid var(--red)}
+  .callout.tip{background:var(--amber-soft);border-left:4px solid var(--amber)}
+  .callout .t{font-weight:700;display:block;margin-bottom:2px}
+  .callout ul{margin:4px 0 0;padding-left:18px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--green-soft);font-weight:700}
+  td.c,th.c{text-align:center}
+  tfoot td{background:var(--green-soft);font-weight:700}
+  .choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+  .choices span{font-family:Consolas,"D2Coding",monospace;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+  .blanks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .blank{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+  .blank .no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;margin-right:6px}
+  .blank .q{font-weight:600}
+  .blank .h{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .flow{display:flex;align-items:stretch;gap:0;margin:14px 0;flex-wrap:wrap}
+  .flow .box{flex:1 1 0;min-width:120px;background:#fff;border:1px solid var(--green-line);border-radius:10px;padding:10px;text-align:center;font-size:13px}
+  .flow .box b{display:block;color:var(--green);font-size:14px}
+  .flow .box small{color:var(--muted)}
+  .flow .arr{align-self:center;color:var(--green);font-weight:700;padding:0 6px}
+  .tree{font-family:Consolas,"D2Coding",monospace;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;white-space:pre;overflow:auto;line-height:1.65}
+  .tree .c{color:var(--muted)}
+  .tree .q{color:var(--green);font-weight:700}
+  details{border:1px solid var(--line);border-radius:10px;background:#fff;margin:10px 0}
+  details summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none}
+  details summary::before{content:"▸ ";color:var(--green)}
+  details[open] summary::before{content:"▾ "}
+  details .in{padding:0 16px 12px;color:var(--ink)}
+  .done{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none}
+  .done input{width:18px;height:18px;accent-color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr} nav{position:relative;height:auto}
+    main{padding:24px 18px 80px} .meta{grid-template-columns:repeat(2,1fr)} .choices{grid-template-columns:repeat(2,1fr)} .blanks{grid-template-columns:1fr}
+  }
+  @media print{nav{display:none}.layout{display:block}main{max-width:none;padding:0}details{break-inside:avoid}details .in{display:block}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="nav">
+  <div class="brand">FashionRAG 실습 가이드</div>
+  <div class="sub">06. 멀티모달 AI 활용 · 50분</div>
+  <div class="group">시작하기</div>
+  <a href="#overview"><span class="n">i</span>과제 개요</a>
+  <a href="#structure"><span class="n">i</span>프로젝트 구조</a>
+  <a href="#rubric"><span class="n">i</span>평가 기준</a>
+  <div class="group">실습 단계</div>
+  <a href="#s0"><span class="n">0</span>환경 준비</a>
+  <a href="#s1"><span class="n">B-1</span>Chroma 벡터DB</a>
+  <a href="#s2"><span class="n">B-2</span>LCEL 체인</a>
+  <a href="#s3"><span class="n">K-1</span>저장·증분 등록</a>
+  <a href="#s4"><span class="n">K-2</span>base64·프롬프트 입력</a>
+  <a href="#s5"><span class="n">K-3</span>파이프라인·Gradio</a>
+  <a href="#s6"><span class="n">S</span>시연 시나리오</a>
+  <a href="#s7"><span class="n">7</span>제출</a>
+  <div class="group">기타</div>
+  <a href="#retest"><span class="n">R</span>재평가 과제</a>
+  <a href="#quiz"><span class="n">Q</span>개념 점검</a>
+  <div class="progress">
+    완료한 단계 <b id="pc">0</b> / 8
+    <div class="bar"><i id="pb"></i></div>
+  </div>
+</nav>
+
+<main>
+<header class="hero" id="overview">
+  <span class="tag">실습평가 · 주관식(빈칸 + 코드블럭)</span>
+  <h1>패션 이미지 멀티모달 RAG 챗봇 만들기</h1>
+  <p>Fashionpedia 사진을 CLIP으로 임베딩해 Chroma에 저장하고, 한국어 질문을 받으면 비슷한 사진을 찾아 GPT 비전 모델이 스타일링 조언을 해 주는 챗봇을 만든 뒤 Gradio로 서비스합니다.</p>
+  <div class="meta">
+    <div>수행시간<b>50분</b></div>
+    <div>빈칸 채우기<b>2문항</b></div>
+    <div>코드블럭<b>3문항</b></div>
+    <div>총점<b>100점</b></div>
+  </div>
+</header>
+
+<section>
+  <h2>전체 흐름 한눈에 보기</h2>
+  <p class="lead">질문 하나가 들어와서 답변이 나갈 때까지 거치는 다섯 단계입니다. 각 단계가 어느 문항에 해당하는지 기억해 두세요.</p>
+  <div class="flow">
+    <div class="box"><b>① 번역</b>한국어 → 영어<br><small>B-2 · 전처리</small></div><div class="arr">→</div>
+    <div class="box"><b>② 검색</b>CLIP + Chroma<br><small>B-1 · Retrieval</small></div><div class="arr">→</div>
+    <div class="box"><b>③ 보강</b>이미지 → data URL<br><small>K-2 · Augmentation</small></div><div class="arr">→</div>
+    <div class="box"><b>④ 생성</b>GPT 비전 모델<br><small>B-2 · Generation</small></div><div class="arr">→</div>
+    <div class="box"><b>⑤ 번역</b>영어 → 한국어<br><small>B-2 · 후처리</small></div>
+  </div>
+  <div class="callout tip"><span class="t">사전 준비 (최초 1회)</span>
+    Fashionpedia 데이터셋에서 사진 500장을 <code class="k">fashion_dataset/</code>에 저장하고(K-1), CLIP 이미지 임베딩으로 <code class="k">img_vdb/</code> 벡터 DB에 등록합니다(K-1). 마지막으로 다섯 단계를 하나의 함수와 웹 화면으로 묶습니다(K-3).</div>
+</section>
+
+<section id="structure">
+  <h2>프로젝트 구조</h2>
+  <p class="lead">각 <code class="k">.py</code> 파일에는 구현 코드 없이 단계별 주석만 들어 있습니다. 주석 순서를 따라 직접 코드를 작성하세요.</p>
+<div class="tree">fashionrag-exam/
+├── README.md              <span class="c">프로젝트 안내</span>
+├── requirements.txt       <span class="c">필요 패키지 목록</span>
+├── .env.example           <span class="c">API 키 예시 → .env 로 복사</span>
+├── config.py              <span class="c">설정값 · API 키 로드</span>          <span class="q">[제공]</span>
+├── utils.py               <span class="c">보조 함수 3개</span>                 <span class="q">[제공]</span>
+├── data_loader.py         <span class="c">스트리밍 → JPEG 저장</span>          <span class="q">[K-1]</span>
+├── vector_db.py           <span class="c">컬렉션 · 증분 등록 · 검색</span>     <span class="q">[B-1] [K-1]</span>
+├── chains.py              <span class="c">번역 · 비전 체인 · base64</span>      <span class="q">[B-2] [K-2]</span>
+├── pipeline.py            <span class="c">전체 파이프라인</span>                <span class="q">[K-3]</span>
+├── app.py                 <span class="c">Gradio 웹 UI</span>                   <span class="q">[K-3]</span>
+├── scenarios.py           <span class="c">시연 시나리오 S1~S4</span>           <span class="q">[검증]</span>
+├── docs/실습가이드.html    <span class="c">이 문서</span>
+├── fashion_dataset/       <span class="c">이미지 500장 (실행 시 생성)</span>
+├── img_vdb/               <span class="c">Chroma DB (실행 시 생성)</span>
+└── captures/              <span class="c">Gradio 화면 캡처 제출</span></div>
+  <table>
+    <thead><tr><th>모듈</th><th>의존하는 모듈</th><th>다른 모듈에 제공하는 것</th></tr></thead>
+    <tbody>
+      <tr><td><span class="file">config.py</span></td><td>–</td><td>경로, 컬렉션 이름, 개수, 모델명, 확장자</td></tr>
+      <tr><td><span class="file">utils.py</span></td><td>config</td><td>이미지 목록, 썸네일 출력, MIME 추정</td></tr>
+      <tr><td><span class="file">data_loader.py</span></td><td>config, utils</td><td>데이터셋 연결, 이미지 저장</td></tr>
+      <tr><td><span class="file">vector_db.py</span></td><td>config, utils</td><td>컬렉션, 증분 등록, 검색, 결과 출력</td></tr>
+      <tr><td><span class="file">chains.py</span></td><td>config, utils</td><td>번역 함수, 비전 체인, 인코딩, 프롬프트 입력</td></tr>
+      <tr><td><span class="file">pipeline.py</span></td><td>vector_db, chains</td><td>전체 파이프라인 함수</td></tr>
+      <tr><td><span class="file">app.py</span></td><td>pipeline</td><td>Gradio 화면</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="rubric">
+  <h2>평가 기준</h2>
+  <table>
+    <thead><tr><th>평가항목</th><th>세부 평가기준</th><th class="c">배점</th><th>부분점수</th></tr></thead>
+    <tbody>
+      <tr><td><b>과제 요구사항 충족</b></td><td>5문항을 요구사항(이름·반환형식·출력형식)대로 작성하고 처음부터 끝까지 오류 없이 실행</td><td class="c">20</td><td>문항당 4점 (실행 오류 2점)</td></tr>
+      <tr><td><b>핵심 기능 정확성</b></td><td>K-1~K-3이 기대 결과를 내도록 정확히 구현</td><td class="c">36</td><td>문항당 12점</td></tr>
+      <tr><td><b>교과목 핵심기술 활용</b></td><td>B-1~B-2의 Chroma · LCEL API를 보기에서 정확히 선택</td><td class="c">24</td><td>빈칸당 2점 × 12</td></tr>
+      <tr><td><b>결과 검증 및 문제 해결</b></td><td>시연 시나리오 5개 실행 후 기대 결과와 비교</td><td class="c">10</td><td>시나리오당 2점</td></tr>
+      <tr><td><b>제출물 완성도</b></td><td>실행 결과 보존, 캡처, 코드 정리, API 키 미노출</td><td class="c">10</td><td>4 / 3 / 3점</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">총점</td><td class="c">100</td><td></td></tr></tfoot>
+  </table>
+</section>
+
+<!-- ============ STEP 0 ============ -->
+<section id="s0" data-step>
+  <h2><span class="step">STEP 0</span>환경 준비<span class="pts">제공 · 약 3분</span></h2>
+  <p class="lead">패키지를 설치하고 API 키와 설정값을 준비합니다. 평가 문항은 아니지만 뒤 문항이 모두 이 단계를 사용합니다.</p>
+  <div class="files"><span class="file">requirements.txt</span><span class="file">.env.example</span><span class="file">config.py</span><span class="file">utils.py</span></div>
+  <div class="card">
+  <ol class="steps">
+    <li><b>Python 3.10 이상 가상환경</b>을 만들고 requirements.txt의 패키지를 설치합니다.
+      <ul><li>open-clip-torch를 설치하면 PyTorch가 함께 설치되어 몇 분 걸릴 수 있습니다.</li><li>노트북에서 설치한 뒤 커널 재시작 안내가 나오면 재시작합니다.</li></ul></li>
+    <li><b>.env.example을 복사해 .env</b>로 이름을 바꾸고 본인의 OpenAI API 키를 넣습니다.</li>
+    <li><b>config.py 주석</b>을 따라 API 키 로드 순서(.env → 환경변수 → 직접 입력 → 그래도 없으면 에러)와 설정값을 작성합니다.</li>
+    <li><b>utils.py 주석</b>을 따라 이미지 목록, 썸네일 그리드, MIME 추정 함수를 작성합니다.</li>
+    <li>config.py를 실행해 작업 폴더, 이미지 폴더, 벡터 DB 폴더 경로가 출력되는지 확인합니다.</li>
+  </ol>
+  </div>
+  <div class="callout warn"><span class="t">이것만은 꼭</span>
+    <ul><li>API 키 전체를 출력하지 않습니다. 확인용 출력은 앞 6자리까지만 합니다.</li>
+        <li>노트북에는 <code class="k">__file__</code>이 없습니다. 노트북에서 작업한다면 기준 폴더를 현재 작업 폴더로 잡습니다.</li></ul></div>
+  <label class="done"><input type="checkbox"> STEP 0 완료</label>
+</section>
+
+<!-- ============ STEP 1 ============ -->
+<section id="s1" data-step>
+  <h2><span class="step">B-1</span>Chroma 벡터DB 만들고 텍스트로 검색하기<span class="pts">12점 · 빈칸 6개</span></h2>
+  <p class="lead">디스크에 저장되는 Chroma DB에 CLIP 임베딩 함수와 이미지 로더를 연결한 컬렉션을 만들고, 텍스트 검색어로 비슷한 이미지를 찾습니다.</p>
+  <div class="files"><span class="file">vector_db.py</span><span class="file">setup_chroma_db()</span><span class="file">query_db()</span></div>
+
+  <h3>먼저 이해할 개념</h3>
+  <div class="card">
+    <p style="margin-top:0"><b>CLIP</b>은 이미지 인코더와 텍스트 인코더로 이루어져 있고, 둘 다 512차원 벡터를 출력합니다. "사진–설명" 짝은 가깝게, 짝이 아닌 것은 멀게 학습했기 때문에 텍스트와 이미지가 <b>같은 공간</b>에 놓입니다. 그래서 텍스트로 이미지를 검색할 수 있습니다.</p>
+    <p style="margin-bottom:0"><b>거리(distance)</b>는 Chroma 기본값인 제곱 유클리드 거리로, <b>작을수록 비슷</b>합니다. CLIP 벡터는 길이 1로 정규화되어 있어서 순위는 코사인 유사도와 같습니다.</p>
+  </div>
+
+  <h3>빈칸별 풀이 단서</h3>
+  <div class="blanks">
+    <div class="blank"><span class="no">①</span><span class="q">클라이언트 종류</span><div class="h">프로그램을 껐다 켜도 DB가 남아 있어야 합니다. 디스크 경로(path)를 받는 클라이언트를 고르세요. 메모리 전용은 종료하면 사라집니다.</div></div>
+    <div class="blank"><span class="no">②</span><span class="q">데이터 로더</span><div class="h">add·query에 넘긴 파일 경로(uris)를 실제 이미지 배열로 읽어 주는 객체입니다.</div></div>
+    <div class="blank"><span class="no">③</span><span class="q">임베딩 함수</span><div class="h">텍스트와 이미지를 모두 같은 공간에 임베딩해야 합니다. 텍스트 전용 임베딩 함수는 이미지를 다루지 못합니다.</div></div>
+    <div class="blank"><span class="no">④</span><span class="q">컬렉션 메서드</span><div class="h">두 번째 실행에서도 에러가 나면 안 됩니다. "있으면 가져오고 없으면 만드는" 메서드를 고르세요.</div></div>
+    <div class="blank"><span class="no">⑤</span><span class="q">검색어 인자</span><div class="h">텍스트 검색어 리스트를 받는 인자입니다. 이미지 경로로 검색하는 인자와 헷갈리지 마세요.</div></div>
+    <div class="blank"><span class="no">⑥</span><span class="q">include 항목</span><div class="h">결과에 이미지 파일 경로가 필요합니다. ids는 항상 포함되므로 따로 넣지 않습니다.</div></div>
+  </div>
+  <h3>보기</h3>
+  <div class="choices">
+    <span>ⓐ PersistentClient</span><span>ⓑ EphemeralClient</span><span>ⓒ ImageLoader</span><span>ⓓ OpenCLIPEmbedding&shy;Function</span><span>ⓔ SentenceTransformer&shy;EmbeddingFunction</span>
+    <span>ⓕ get_or_create_collection</span><span>ⓖ create_collection</span><span>ⓗ query_texts</span><span>ⓘ query_uris</span><span>ⓙ "uris"</span>
+  </div>
+
+  <h3>검색 결과 구조 읽기</h3>
+  <div class="card">
+    검색 결과의 ids, uris, distances는 모두 <b>2차원 리스트</b>입니다. 바깥 리스트는 검색어 순서, 안쪽 리스트는 순위 순서입니다. 검색어를 하나만 넣었다면 첫 번째 검색어의 결과를 <code class="k">[0]</code>으로 꺼내야 합니다. 이 구조는 K-2와 K-3에서 계속 쓰입니다.
+  </div>
+  <div class="callout check"><span class="t">확인 포인트</span>
+    <ul><li>컬렉션 이름이 <code class="k">fashion_images</code>이고, 이미지 등록(K-1) 후 항목 수가 500인지</li>
+        <li>"black jacket"으로 3건을 검색하면 distance 오름차순으로 나오는지 (강사 환경 참고값: image_0298 0.7250 / image_0103 0.7271 / image_0428 0.7329)</li>
+        <li>검색어를 한국어 "빨간 드레스"로 바꾸면 결과 품질이 떨어지는지, 그 이유를 설명할 수 있는지 → CLIP은 주로 영어로 학습되었기 때문입니다</li></ul></div>
+  <label class="done"><input type="checkbox"> B-1 완료</label>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section id="s2" data-step>
+  <h2><span class="step">B-2</span>LCEL 번역 체인과 비전 메시지 구성<span class="pts">12점 · 빈칸 6개</span></h2>
+  <p class="lead">한↔영 번역 체인을 LCEL로 만들고, 텍스트 1개와 이미지 2장을 함께 보내는 비전 프롬프트를 구성합니다.</p>
+  <div class="files"><span class="file">chains.py</span><span class="file">translate()</span><span class="file">setup_vision_chain()</span></div>
+
+  <h3>먼저 이해할 개념 — 체인의 각 단계 출력</h3>
+  <div class="flow">
+    <div class="box"><b>입력 dict</b><small>{text, target_lang}</small></div><div class="arr">→</div>
+    <div class="box"><b>프롬프트 템플릿</b><small>메시지 목록</small></div><div class="arr">→</div>
+    <div class="box"><b>ChatOpenAI</b><small>AIMessage</small></div><div class="arr">→</div>
+    <div class="box"><b>StrOutputParser</b><small>str</small></div>
+  </div>
+
+  <h3>빈칸별 풀이 단서</h3>
+  <div class="blanks">
+    <div class="blank"><span class="no">①</span><span class="q">무작위성 인자</span><div class="h">번역처럼 정답에 가까운 일관된 출력이 필요할 때 0으로 두는 모델 인자입니다.</div></div>
+    <div class="blank"><span class="no">②</span><span class="q">프롬프트 생성 메서드</span><div class="h">(역할, 내용) 튜플 "리스트"로 대화형 프롬프트를 만듭니다. 문자열 하나로 만드는 메서드와 구분하세요.</div></div>
+    <div class="blank"><span class="no">③</span><span class="q">체인 연결 연산자</span><div class="h">앞 단계의 출력을 다음 단계로 넘기는 LCEL 연산자입니다. 두 곳 모두 같은 답이어야 2점입니다.</div></div>
+    <div class="blank"><span class="no">④</span><span class="q">이미지 블록 type</span><div class="h">OpenAI 콘텐츠 블록 규격에서 이미지를 뜻하는 type 문자열입니다. 바로 뒤에 오는 키 이름과 같습니다.</div></div>
+    <div class="blank"><span class="no">⑤</span><span class="q">data URL 인코딩 표시</span><div class="h">data URL 형식은 data:&lt;MIME&gt;;<b>?</b>,&lt;데이터&gt; 입니다. 바이너리를 64개 문자로 표현하는 인코딩 이름입니다.</div></div>
+    <div class="blank"><span class="no">⑥</span><span class="q">체인 실행 메서드</span><div class="h">dict를 넣고 체인을 한 번 실행해 결과를 받는 메서드입니다.</div></div>
+  </div>
+  <h3>보기</h3>
+  <div class="choices">
+    <span>ⓐ temperature</span><span>ⓑ from_messages</span><span>ⓒ from_template</span><span>ⓓ |</span><span>ⓔ +</span>
+    <span>ⓕ "image_url"</span><span>ⓖ "image"</span><span>ⓗ base64</span><span>ⓘ utf-8</span><span>ⓙ invoke</span>
+  </div>
+
+  <h3>비전 프롬프트 구성 단계</h3>
+  <div class="card">
+  <ol class="steps">
+    <li><b>system 메시지</b>에 역할을 줍니다: 패션·스타일링 보조자, 이미지의 특정 부분을 직접 언급할 것, 대화하듯 답하고 목록은 많이 쓰지 말 것, 마크다운으로 강조할 것.</li>
+    <li><b>user 메시지</b>는 문자열이 아니라 <b>콘텐츠 블록 리스트</b>로 만듭니다. 텍스트 블록 1개와 이미지 블록 2개입니다.</li>
+    <li>이미지 블록의 URL 자리에는 data URL을 넣고, MIME과 데이터를 각각 변수(<code class="k">{image_mime_1}</code>, <code class="k">{image_data_1}</code> …)로 받습니다.</li>
+    <li>MIME을 고정하지 않고 변수로 받는 이유는 PNG 파일도 올바르게 전달하기 위해서입니다.</li>
+  </ol>
+  </div>
+  <div class="callout check"><span class="t">확인 포인트</span>
+    "데이트할 때 입을 빨간 원피스"를 영어로 번역하면 "Red dress to wear on a date"와 비슷한 결과가 나오는지 확인합니다.</div>
+  <label class="done"><input type="checkbox"> B-2 완료</label>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section id="s3" data-step>
+  <h2><span class="step">K-1</span>스트리밍 이미지 저장 + 벡터DB 증분 등록<span class="pts">12점 · 약 10분</span></h2>
+  <p class="lead">데이터셋 전체(약 3.5GB)를 내려받지 않고 앞쪽 500장만 저장한 뒤, 아직 등록되지 않은 이미지만 벡터 DB에 추가합니다.</p>
+  <div class="files"><span class="file">data_loader.py → save_images()</span><span class="file">vector_db.py → add_images_to_db()</span></div>
+
+  <h3>Part A. save_images — 이미지 저장</h3>
+  <div class="card">
+  <ol class="steps">
+    <li><b>저장 개수 변수</b>를 0으로 시작합니다.</li>
+    <li><b>스트림에서 앞쪽 n개만 꺼내는 메서드</b>로 반복합니다. 반복 번호도 필요하니 번호를 붙여 주는 내장 함수를 함께 씁니다.
+      <ul><li>스트리밍 데이터셋은 인덱스 접근(dataset[0])이 불가능합니다.</li></ul></li>
+    <li>각 샘플의 <b>image 컬럼</b>을 꺼냅니다. 이미 PIL 이미지 객체로 디코딩되어 있습니다.</li>
+    <li><b>파일 경로</b>를 만듭니다. 파일명은 image_0001.jpg 형식으로, 번호는 1부터 시작하고 4자리 0 채우기를 합니다.
+      <ul><li>반복 번호는 0부터 시작하므로 1을 더해야 합니다.</li><li>0 채우기를 해야 문자열 정렬 순서가 번호 순서와 같아집니다.</li></ul></li>
+    <li><b>RGB로 변환한 뒤 JPEG, 품질 90</b>으로 저장합니다.
+      <ul><li>RGBA(투명)나 P(팔레트) 모드는 JPEG로 저장할 때 에러가 납니다.</li></ul></li>
+    <li>저장 개수를 늘리고, <b>50장마다</b> " .... 50 / 500장 저장" 형식으로 진행 상황을 출력합니다.</li>
+    <li>끝나면 완료 메시지를 출력하고 <b>저장한 장수를 반환</b>합니다.</li>
+  </ol>
+  </div>
+
+  <h3>Part B. add_images_to_db — 증분 등록</h3>
+  <div class="card">
+  <ol class="steps">
+    <li>보조 함수로 <b>정렬된 파일명 리스트</b>를 구합니다.</li>
+    <li><b>ids</b>(확장자를 뗀 파일명)와 <b>uris</b>(전체 경로) 리스트를 만듭니다.</li>
+    <li><b>이미 등록된 id</b>를 조회합니다. 조회할 때 include를 빈 리스트로 주면 벡터 없이 id만 가볍게 가져옵니다. 빠르게 포함 여부를 검사하도록 set으로 바꿉니다.</li>
+    <li>(id, uri) 쌍 가운데 <b>기존에 없는 것만</b> 골라 new_items를 만듭니다.</li>
+    <li>new_items가 비어 있으면 "추가할 새 이미지가 없습니다. (현재 DB 이미지 수 : N)"을 출력하고 끝냅니다.</li>
+    <li>new_items를 <b>batch_size(50)장씩</b> 잘라 ids와 uris를 함께 add합니다. 배치마다 진행 상황을 출력합니다.</li>
+    <li>끝나면 총 장수를 포함한 완료 메시지를 출력합니다.</li>
+  </ol>
+  </div>
+  <div class="callout tip"><span class="t">add를 호출하면 내부에서 일어나는 일</span>
+    파일 경로 → 이미지 로더가 이미지를 읽음 → CLIP 이미지 인코더 → 512차원 벡터 → img_vdb 폴더에 저장. CPU 기준 500장에 몇 분 걸립니다.</div>
+  <div class="callout warn"><span class="t">자주 하는 실수</span>
+    <ul><li>dataset[i]로 인덱스 접근 → K1-1 0점</li><li>번호를 0부터 붙여 image_0000.jpg가 생김</li><li>기존 id를 확인하지 않고 add → 두 번째 실행에서 개수가 늘거나 경고 발생</li><li>id에 확장자를 포함함</li></ul></div>
+  <table>
+    <thead><tr><th>채점 항목</th><th>내용</th><th class="c">점수</th></tr></thead>
+    <tbody>
+      <tr><td>K1-1</td><td>스트림에서 앞쪽 n개만 꺼냄</td><td class="c">3</td></tr>
+      <tr><td>K1-2</td><td>파일명 규칙 + RGB 변환 후 JPEG(90) 저장</td><td class="c">3</td></tr>
+      <tr><td>K1-3</td><td>id·uri 생성, 기존 id 조회 후 신규만 선별</td><td class="c">3</td></tr>
+      <tr><td>K1-4</td><td>배치 등록, 재실행 시 개수 불변</td><td class="c">3</td></tr>
+    </tbody>
+  </table>
+  <div class="callout check"><span class="t">확인 포인트</span>
+    <ul><li>fashion_dataset/에 image_0001.jpg ~ image_0500.jpg 500장이 생겼는지</li><li>add_images_to_db를 두 번째로 실행하면 "추가할 새 이미지가 없습니다. (현재 DB 이미지 수 : 500)"이 출력되는지</li></ul></div>
+  <label class="done"><input type="checkbox"> K-1 완료</label>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section id="s4" data-step>
+  <h2><span class="step">K-2</span>이미지 base64 인코딩 + 비전 프롬프트 입력 구성<span class="pts">12점 · 약 10분</span></h2>
+  <p class="lead">검색된 이미지를 비전 모델이 받을 수 있는 문자열로 바꾸고, B-2에서 만든 비전 프롬프트의 변수에 들어갈 입력 dict를 만듭니다. RAG의 <b>Augmentation</b> 단계입니다.</p>
+  <div class="files"><span class="file">chains.py → encode_image()</span><span class="file">chains.py → format_prompt_inputs()</span></div>
+
+  <h3>왜 base64인가?</h3>
+  <div class="card">
+    이미지 파일은 바이너리(0과 1)라서 JSON 텍스트에 바로 넣을 수 없습니다. base64는 바이너리를 영문 대소문자, 숫자, +, / 등 64개 문자로 표현합니다(용량은 약 1.33배로 늘어남). 이 문자열을 data URL로 감싸면 파일을 인터넷에 올리지 않고도 URL 자리에 직접 넣을 수 있습니다.
+  </div>
+  <div class="flow">
+    <div class="box"><b>이미지 파일</b><small>bytes</small></div><div class="arr">→</div>
+    <div class="box"><b>base64 인코딩</b><small>여전히 bytes</small></div><div class="arr">→</div>
+    <div class="box"><b>utf-8 디코딩</b><small>str</small></div><div class="arr">→</div>
+    <div class="box"><b>data URL</b><small>프롬프트 변수로</small></div>
+  </div>
+
+  <h3>Part A. encode_image</h3>
+  <div class="card">
+  <ol class="steps">
+    <li>파일을 <b>바이너리 읽기 모드</b>로 엽니다. with 문을 쓰면 파일이 자동으로 닫힙니다.</li>
+    <li>읽은 bytes를 <b>base64로 인코딩</b>합니다. 결과는 아직 bytes입니다.</li>
+    <li>그 bytes를 <b>utf-8로 디코딩</b>해 일반 문자열로 반환합니다.</li>
+  </ol>
+  </div>
+
+  <h3>Part B. format_prompt_inputs</h3>
+  <div class="card">
+  <ol class="steps">
+    <li>검색 결과는 2차원 리스트이므로 <b>첫 번째 검색어의 경로 목록</b>을 꺼냅니다.</li>
+    <li>경로가 <b>2개 미만</b>이면 "이미지가 최소 2장이 필요합니다. 검색결과 N장" 메시지로 ValueError를 발생시킵니다.
+      <ul><li>그대로 두면 IndexError로 멈춰서 원인을 알기 어렵습니다.</li></ul></li>
+    <li>결과 dict를 질문(user_query) 하나로 시작합니다.</li>
+    <li><b>상위 2장만</b> 골라 번호를 1부터 붙여 반복하면서, image_data_번호에는 인코딩 결과를, image_mime_번호에는 MIME 추정 결과를 넣습니다.</li>
+    <li>키가 5개인 dict를 반환합니다: user_query, image_data_1, image_mime_1, image_data_2, image_mime_2.</li>
+  </ol>
+  </div>
+  <div class="callout warn"><span class="t">자주 하는 실수</span>
+    <ul><li>텍스트 모드로 파일을 열어 디코딩 에러 발생</li><li>디코딩을 빠뜨려 bytes를 반환 → 프롬프트에 b'...'가 그대로 들어감 (K2-1 1점)</li><li>결과 구조의 [0]을 빠뜨려 리스트 안의 리스트를 순회함</li><li>키 이름의 번호를 0부터 시작함</li></ul></div>
+  <table>
+    <thead><tr><th>채점 항목</th><th>내용</th><th class="c">점수</th></tr></thead>
+    <tbody>
+      <tr><td>K2-1</td><td>바이너리 읽기 + base64 인코딩 + 문자열 반환</td><td class="c">3</td></tr>
+      <tr><td>K2-2</td><td>첫 번째 검색어 결과 선택 (2차원 구조 이해)</td><td class="c">3</td></tr>
+      <tr><td>K2-3</td><td>2장 미만일 때 지정 메시지로 ValueError</td><td class="c">3</td></tr>
+      <tr><td>K2-4</td><td>상위 2장으로 키 5개 dict 구성</td><td class="c">3</td></tr>
+    </tbody>
+  </table>
+  <div class="callout check"><span class="t">확인 포인트</span>
+    "black jacket" 검색 결과로 만든 dict에 키가 5개 있고, image_mime_1이 image/jpeg이며, image_data_1이 <code class="k">/9j/</code>로 시작하는지 확인합니다(JPEG 파일을 base64로 바꾸면 이렇게 시작합니다).</div>
+  <label class="done"><input type="checkbox"> K-2 완료</label>
+</section>
+
+<!-- ============ STEP 5 ============ -->
+<section id="s5" data-step>
+  <h2><span class="step">K-3</span>전체 파이프라인 + Gradio UI 배포<span class="pts">12점 · 약 10분</span></h2>
+  <p class="lead">앞에서 만든 부품을 RAG 순서대로 하나의 함수로 묶고, 웹 화면으로 감싸 외부 공유 URL로 배포합니다.</p>
+  <div class="files"><span class="file">pipeline.py → ask_fashion_rag()</span><span class="file">app.py → gradio_answer(), build_demo()</span></div>
+
+  <h3>Part A. ask_fashion_rag — 다섯 단계 연결</h3>
+  <table>
+    <thead><tr><th class="c">단계</th><th>할 일</th><th>사용하는 부품</th><th>RAG 역할</th></tr></thead>
+    <tbody>
+      <tr><td class="c">①</td><td>한국어 질문을 영어로 번역</td><td>번역 함수 (B-2)</td><td>전처리</td></tr>
+      <tr><td class="c">②</td><td>영어 질문으로 이미지 n장 검색</td><td>검색 함수 (B-1)</td><td>Retrieval</td></tr>
+      <tr><td class="c">③</td><td>검색 결과 + 질문 → 프롬프트 입력 dict</td><td>프롬프트 입력 함수 (K-2)</td><td>Augmentation</td></tr>
+      <tr><td class="c">④</td><td>비전 체인 실행 → 영어 답변</td><td>비전 체인 (B-2)</td><td>Generation</td></tr>
+      <tr><td class="c">⑤</td><td>영어 답변을 한국어로 번역</td><td>번역 함수 (B-2)</td><td>후처리</td></tr>
+    </tbody>
+  </table>
+  <div class="card">
+  <ol class="steps">
+    <li>컬렉션과 비전 체인은 모듈을 불러올 때 <b>한 번만</b> 만들어 둡니다. 질문할 때마다 새로 만들면 느려집니다.</li>
+    <li>위 표의 ①~⑤를 <b>순서대로</b> 실행합니다.</li>
+    <li>show가 True이면 번역된 검색어 → 검색 이미지 출력 → 한국어 답변(마크다운 렌더링) 순서로 보여 줍니다.</li>
+    <li>query_en, results, response_en, response_ko <b>키 4개</b>를 가진 dict를 반환합니다.</li>
+  </ol>
+  </div>
+
+  <h3>Part B. Gradio 화면</h3>
+  <div class="card">
+  <ol class="steps">
+    <li><b>gradio_answer</b>: 질문이 비어 있거나 공백뿐이면 API를 호출하지 않고 (빈 리스트, "질문을 입력하세요.")를 반환합니다.</li>
+    <li>질문이 있으면 앞뒤 공백을 지운 뒤, 화면 출력 없이(show=False) 파이프라인을 실행합니다.</li>
+    <li>반환 dict에서 <b>첫 번째 검색어의 이미지 경로 리스트</b>와 <b>한국어 답변</b>을 순서대로 반환합니다.</li>
+    <li><b>build_demo</b>: Blocks 레이아웃 안에 제목(Markdown) → 질문 입력칸(Textbox) → 실행 버튼(Button) → 2열 갤러리(Gallery) → 답변(Markdown) 순서로 배치합니다.</li>
+    <li><b>이벤트 2개</b>를 연결합니다: 버튼 클릭, 입력칸 엔터. 둘 다 함수는 gradio_answer, 입력은 Textbox, 출력은 [Gallery, 답변 Markdown]입니다.</li>
+    <li>실행할 때 <b>외부 공유 URL 생성</b> 옵션을 켭니다.</li>
+  </ol>
+  </div>
+  <div class="callout warn"><span class="t">자주 하는 실수</span>
+    <ul><li>번역 전 한국어 질문으로 검색 → 검색 품질 저하</li><li>gradio_answer의 반환값 개수나 순서가 outputs 목록과 다름</li><li>웹 화면에서 show=True로 호출해 서버 로그에 불필요한 출력이 쌓임</li><li>공유 옵션을 켜지 않아 로컬 URL만 생성됨</li></ul></div>
+  <table>
+    <thead><tr><th>채점 항목</th><th>내용</th><th class="c">점수</th></tr></thead>
+    <tbody>
+      <tr><td>K3-1</td><td>번역 → 검색 → 입력 구성 → 생성 → 번역 순서 (순서 오류 시 0점)</td><td class="c">4</td></tr>
+      <tr><td>K3-2</td><td>show 분기 출력 + 키 4개 dict 반환</td><td class="c">2</td></tr>
+      <tr><td>K3-3</td><td>gradio_answer 반환 형식, 빈 질문일 때 API 미호출</td><td class="c">3</td></tr>
+      <tr><td>K3-4</td><td>화면 구성, 이벤트 2개 연결, 공유 URL 실행</td><td class="c">3</td></tr>
+    </tbody>
+  </table>
+  <label class="done"><input type="checkbox"> K-3 완료</label>
+</section>
+
+<!-- ============ STEP 6 ============ -->
+<section id="s6" data-step>
+  <h2><span class="step">검증</span>시연 시나리오 S1~S5<span class="pts">10점 · 시나리오당 2점</span></h2>
+  <p class="lead">scenarios.py로 S1~S4를, app.py로 S5를 실행하고 결과를 엑셀 '시연 시나리오' 시트에 기록합니다. 참고값은 강사 환경 결과라 달라질 수 있으니 <b>구조와 순서</b>를 먼저 확인하세요.</p>
+  <table>
+    <thead><tr><th class="c">No</th><th>시나리오</th><th>실행 내용</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="c">S1</td><td>텍스트 → 이미지 검색</td><td>"black jacket" 3건 검색 후 결과 출력</td><td>3건, distance 오름차순, 썸네일 3장<br><small>참고: image_0298 · image_0103 · image_0428</small></td></tr>
+      <tr><td class="c">S2</td><td>중복 등록 방지</td><td>증분 등록 함수를 한 번 더 실행</td><td>"추가할 새 이미지가 없습니다" 출력, 개수 500 유지</td></tr>
+      <tr><td class="c">S3</td><td>전체 파이프라인</td><td>"결혼식 하객룩으로 어울리는 원피스 스타일링 알려줘"</td><td>영어 검색어, 이미지 2장, 각 이미지를 언급하는 한국어 답변, 키 4개<br><small>참고: image_0231 · image_0380</small></td></tr>
+      <tr><td class="c">S4</td><td>예외 처리</td><td>"red dress"를 1건만 검색한 결과로 프롬프트 입력 구성</td><td>지정 메시지의 ValueError (IndexError 아님)</td></tr>
+      <tr><td class="c">S5</td><td>Gradio 공유</td><td>공유 URL로 접속해 "캐주얼한 데님 재킷 코디" 질문, 빈 질문 1회</td><td>*.gradio.live URL, 갤러리 2장 + 답변, 빈 질문 안내, 캡처</td></tr>
+    </tbody>
+  </table>
+  <div class="callout tip"><span class="t">기대 결과와 다르게 나오면</span>
+    원인을 분석하고 수정을 시도한 내용을 기록하면 1점을 받을 수 있습니다. 예: "빈 질문 처리 누락 → 공백 검사 추가 후 재실행".</div>
+  <label class="done"><input type="checkbox"> 시나리오 검증 완료</label>
+</section>
+
+<!-- ============ STEP 7 ============ -->
+<section id="s7" data-step>
+  <h2><span class="step">STEP 7</span>제출<span class="pts">10점 · 제출물 완성도</span></h2>
+  <div class="card">
+  <ol class="steps">
+    <li>모든 파일을 처음부터 다시 실행해 <b>오류 없이 끝나는지</b> 확인합니다.</li>
+    <li>임시 테스트 코드와 불필요한 print를 정리하고, 단계 주석은 그대로 둡니다.</li>
+    <li>Gradio 실행 화면(질문 · 이미지 2장 · 한국어 답변)을 <code class="k">captures/</code>에 저장합니다.</li>
+    <li>프로젝트 폴더를 <b>06_멀티모달AI_FashionRAG_이름.zip</b>으로 압축합니다. <code class="k">.env</code>, <code class="k">img_vdb/</code>, <code class="k">fashion_dataset/</code>는 빼고 압축합니다.</li>
+  </ol>
+  </div>
+  <table>
+    <thead><tr><th>항목</th><th>기준</th><th class="c">점수</th></tr></thead>
+    <tbody>
+      <tr><td>실행결과 보존 · 캡처</td><td>실행 결과와 Gradio 캡처가 남아 있음</td><td class="c">4</td></tr>
+      <tr><td>코드 정리 · 주석 유지</td><td>테스트 코드 정리, 파일명 규칙 준수</td><td class="c">3</td></tr>
+      <tr><td>API 키 미노출</td><td>.env 사용, 출력은 앞 6자리까지, 제출물에 .env 없음</td><td class="c">3</td></tr>
+    </tbody>
+  </table>
+  <label class="done"><input type="checkbox"> 제출 완료</label>
+</section>
+
+<section id="retest">
+  <h2><span class="step">R</span>재평가용 대체 과제</h2>
+  <p class="lead">같은 프로젝트 구조로 아래 세 가지를 수행하고 같은 평가기준을 적용합니다.</p>
+  <details><summary>① 거리 임계값 필터</summary><div class="in">
+    "a person wearing sunglasses"로 5건을 검색한 뒤, distance가 0.75 <b>이하</b>인 결과만 남기는 함수를 만듭니다. 세 리스트(ids, uris, distances)를 함께 순회하며 조건에 맞는 것만 모으고, 남은 결과만 비전 모델에 보냅니다. 남은 결과가 2장 미만이면 어떻게 처리할지도 정합니다.</div></details>
+  <details><summary>② 이미지로 이미지 검색</summary><div class="in">
+    텍스트 검색어 대신 image_0001.jpg의 <b>경로 리스트</b>를 검색어로 넣습니다. 1위 결과가 자기 자신이고 distance가 거의 0인 이유를 설명하고, 2~4위 결과를 원본과 비교합니다.</div></details>
+  <details><summary>③ 페르소나 변경</summary><div class="in">
+    비전 프롬프트의 system 메시지만 "저렴한 아이템으로 비슷한 느낌을 내는 방법을 알려 주는 가성비 스타일리스트"로 바꾼 새 체인을 만듭니다. "출근룩으로 입을 니트" 질문에 대한 답을 기존 체인의 답과 비교합니다.</div></details>
+</section>
+
+<section id="quiz">
+  <h2><span class="step">Q</span>개념 점검</h2>
+  <p class="lead">실습을 마친 뒤 스스로 답해 보세요. 평가자가 구두로 확인할 수 있습니다.</p>
+  <ol class="steps">
+    <li>CLIP으로 <b>텍스트로 이미지를 검색</b>할 수 있는 이유는 무엇인가요?</li>
+    <li>Chroma에서 distance 값이 <b>작을수록</b> 무엇을 의미하나요?</li>
+    <li>이미지를 비전 모델에 보낼 때 <b>base64로 인코딩</b>하는 이유는 무엇인가요?</li>
+    <li>데이터셋을 <b>스트리밍</b>으로 불러오면 무엇이 좋아지고, 사용법은 어떻게 달라지나요?</li>
+    <li>.py 스크립트를 노트북으로 옮겼을 때 <b>__file__</b>에서 에러가 나는 이유는 무엇인가요?</li>
+    <li>FashionRAG에서 번역을 <b>두 번</b>(질문, 답변) 하는 이유는 무엇인가요?</li>
+    <li>LCEL에서 프롬프트 → 모델 → 파서 각 단계의 <b>출력 타입</b>을 순서대로 말해 보세요.</li>
+  </ol>
+</section>
+
+<footer>06. 멀티모달 AI 활용 · FashionRAG 실습평가 가이드 · 정답 코드는 포함하지 않습니다.</footer>
+</main>
+</div>
+
+<script>
+  // 단계 완료 체크 → 진행률 표시 (페이지 안에서만 유지)
+  const boxes = Array.from(document.querySelectorAll('.done input'));
+  const pc = document.getElementById('pc'), pb = document.getElementById('pb');
+  function update(){
+    const n = boxes.filter(b => b.checked).length;
+    pc.textContent = n; pb.style.width = (n / boxes.length * 100) + '%';
+  }
+  boxes.forEach(b => b.addEventListener('change', update));
+
+  // 현재 보고 있는 섹션을 목차에 표시
+  const links = Array.from(document.querySelectorAll('nav a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, {rootMargin: '-20% 0px -70% 0px'});
+  secs.forEach(s => io.observe(s));
+</script>
+</body>
+</html>

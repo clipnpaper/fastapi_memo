@@ -1,0 +1,9 @@
+chromadb==1.5.9
+open-clip-torch
+pillow
+datasets
+langchain-core
+langchain-openai
+python-dotenv
+ipywidgets
+gradio
