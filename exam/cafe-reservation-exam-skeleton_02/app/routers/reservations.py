@@ -48,6 +48,7 @@ def read_reservation(reservation_id: int, db: Session = Depends(get_db)):
 
 
 # ★ [K2-2] 등록 — 데코레이터 : POST "", 응답 모델 ReservationOut, 성공 201
+@router.post("", response_model=schemas.ReservationOut, status_code=201)
 def create_reservation(data: schemas.ReservationCreate, db: Session = Depends(get_db)):
     # 1) crud.find_duplicate 로 같은 전화번호 · 날짜 · 시간 예약 확인
     # 2) 있으면 409 예외 — detail "같은 시간에 이미 예약이 있습니다."
@@ -58,19 +59,21 @@ def create_reservation(data: schemas.ReservationCreate, db: Session = Depends(ge
     return crud.create_reservation(db, data)
 
 # ★ [K2-3] 수정 — 데코레이터 : PUT "/{reservation_id}", 응답 모델 ReservationOut
+@router.put("/{reservation_id}", response_model=schemas.ReservationOut)
 def update_reservation(reservation_id: int, data: schemas.ReservationUpdate, db: Session = Depends(get_db)):
     # 1) get_or_404 로 예약 찾기
     # 2) 자기 자신(exclude_id)을 뺀 중복이 있으면 409
     # 3) crud.update_reservation 결과 반환
     reservation = get_or_404(db, reservation_id)
     if crud.find_duplicate(db,
-                           data.phone, data.visit_date, data.visit_time,
-                           reservation_id):
+        data.phone, data.visit_date, data.visit_time,
+        reservation_id):
         raise HTTPException(status_code=409, detail="같은 시간에 이미 예약이 있습니다.")
     return crud.update_reservation(db, reservation, data)
 
 
-# ★ [K2-4] 삭제 — 데코레이터 : DELETE "/{reservation_id}", 성공 204
+# ★ [K2-4] 삭제 — 데코레이터 : DELETE "/{reservati on_id}", 성공 204
+@router.delete("/{reservation_id}", status_code=204)
 def delete_reservation(reservation_id: int, db: Session = Depends(get_db)):
     # 1) get_or_404 로 예약 찾기
     # 2) crud.delete_reservation 으로 삭제

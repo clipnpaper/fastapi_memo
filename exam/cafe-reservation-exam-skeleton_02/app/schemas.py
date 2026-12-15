@@ -14,8 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic import field_validator
 # ① TODO: SeatType = 'window' · 'table' · 'terrace' 만 허용하는 타입
 # ① TODO: MenuType = 'americano' · 'latte' · 'cake' 만 허용하는 타입
-SeatType = str
-MenuType = str
+SeatType = Literal["window","table","terrace"]
+MenuType = Literal["americano","latte","cake"]
 
 OPEN_TIME = time(9, 0)      # (제공) 영업 시작
 CLOSE_TIME = time(21, 0)    # (제공) 영업 종료
@@ -58,7 +58,7 @@ class ReservationIn(ReservationFields):
         # 3) 통과하면 value 반환
         if not (OPEN_TIME <= value <= CLOSE_TIME):
             raise ValueError("예약 시간은 09:00 ~ 21:00 사이여야 합니다.")
-        if value.min not in (0, 30) or value.second != 0:
+        if value.minute not in (0, 30) or value.second != 0:
             raise ValueError("예약 시간은 30분 단위(정각 또는 30분)로 해주세요.")
         return value
 

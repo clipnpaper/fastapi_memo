@@ -140,15 +140,45 @@ function makeButton(text, className, onClick) {
 // submit 이벤트 : 브라우저 검사(required · pattern …)를 통과해야 실행됩니다
 form.addEventListener("submit", async (event) => {
   // 1) 기본 동작(페이지 이동) 막기 → SPA 의 핵심
+  event.preventDefault();
   // 2) readForm() 으로 폼 값을 객체로 모으기
+  const data = readForm();
   // [K3-3] 3) editingId 가 null 이면 POST API, 아니면 PUT API/{editingId}
   //           · 두 경우 모두 headers 에 Content-Type: application/json, body 는 JSON 문자열
   //           · 수정(PUT)일 때는 agree 를 빼고 보냄
+  let res;
+  if (editingId == null) {
+    res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type" : "application/json"},
+      body: JSON.stringify(data)
+    })
+  }else {
+    delete data.agree;
+    res = await fetch(API + "/" + editingId, {
+      method: "PUT",
+      headers: { "Content-Type" : "application/json"},
+      body: JSON.stringify(data)
+    })
+  }
+
   // [K3-4] 4) 응답이 실패(res.ok 가 false)면 errorText(res) 문구를 오류 메시지로 표시하고 끝내기
   //        5) 성공하면 응답 JSON 을 읽어 문구 표시
   //           · 등록 : "{이름} 님, {날짜} {시간 5자리} 예약이 완료되었습니다."
   //           · 수정 : "{id}번 예약이 수정되었습니다."
   //        6) resetForm() → loadReservations()  (새로고침 없이 목록만 갱신)
+  if (res.ok === false){
+    showMessage(await errorText(res), true);
+    return;
+  }
+  const saved = await res.json();
+  showMessage(
+    editingId === null ?
+    saved.name + "님, " + saved.visit_date + " " + saved.visit_time.slice(0,5) + "예약이 완료되었습니다."
+    : saved.id + "번 예약이 수정되었습니다." 
+  )
+  resetForm()
+  loadReservations()
 });
 
 // ------------------------------------------------------------ 수정 모드
