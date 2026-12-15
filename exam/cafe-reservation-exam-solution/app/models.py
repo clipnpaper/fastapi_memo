@@ -27,6 +27,6 @@ class Reservation(Base):
     people: Mapped[int] = mapped_column(Integer)
     seat: Mapped[str] = mapped_column(String(10))                     # window / table / terrace
     menu: Mapped[Optional[str]] = mapped_column(String(20))           # ⑤ 선택
-    memo: Mapped[Optional[str]] = mapped_column(String(100))          # ⑤ 선택
+    memo: Mapped[Optional[str]] = mapped_column(String(100))          # ⑤ 선택 Column(String(100))
     # DB 가 저장 순간의 시각을 자동으로 기록
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

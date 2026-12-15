@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카페 예약 API 문제 안내 — 07. AI 서비스 백엔드 개발</title>
+<style>
+  :root{
+    --green:#38761D; --green-2:#4E8F31; --green-soft:#EAF3E4; --green-line:#CFE3C4;
+    --ink:#1F2421; --muted:#5D665F; --line:#E3E6E1; --paper:#FBFCFA; --card:#FFFFFF;
+    --amber:#B7791F; --amber-soft:#FFF6E0; --red:#B23B3B; --red-soft:#FCEDED; --blue:#2C5D8A; --blue-soft:#EAF1F8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+       color:var(--ink);background:var(--paper);line-height:1.7;font-size:15.5px}
+  .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  nav{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:24px 18px}
+  nav .brand{font-weight:800;color:var(--green);font-size:17px;letter-spacing:-.3px}
+  nav .sub{color:var(--muted);font-size:12.5px;margin:2px 0 18px}
+  nav a{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+  nav a:hover{background:var(--green-soft)}
+  nav a.active{background:var(--green);color:#fff}
+  nav a .n{flex:0 0 auto;font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 5px;opacity:.75}
+  nav .group{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:16px 10px 6px}
+  .progress{margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+  .bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .25s}
+  main{max-width:960px;padding:40px 48px 120px}
+  header.hero{background:var(--green);color:#fff;border-radius:16px;padding:30px 34px;margin-bottom:28px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:20px;font-size:12.5px;margin-bottom:10px}
+  .hero h1{margin:0 0 8px;font-size:28px;letter-spacing:-.6px}
+  .hero p{margin:0;opacity:.92}
+  .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+  .meta div{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;font-size:13px}
+  .meta b{display:block;font-size:17px}
+  section{margin:44px 0 0;scroll-margin-top:20px}
+  h2{font-size:22px;letter-spacing:-.4px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  h2 .step{background:var(--green);color:#fff;font-size:12px;padding:3px 9px;border-radius:6px}
+  h2 .pts{margin-left:auto;font-size:13px;color:var(--green);border:1px solid var(--green-line);background:var(--green-soft);padding:2px 10px;border-radius:20px;font-weight:600}
+  .lead{color:var(--muted);margin:0 0 16px}
+  h3{font-size:16px;margin:22px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:12px 0}
+  .files{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+  .file{font-family:Consolas,"D2Coding",monospace;font-size:13px;background:var(--blue-soft);color:var(--blue);padding:2px 9px;border-radius:6px}
+  code.k{font-family:Consolas,"D2Coding",monospace;font-size:13.5px;background:#F1F3EF;padding:1px 6px;border-radius:5px}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+  ol.steps>li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;border-bottom:1px dashed var(--line)}
+  ol.steps>li:last-child{border-bottom:0}
+  ol.steps>li::before{content:counter(s);position:absolute;left:8px;top:10px;width:26px;height:26px;border-radius:50%;
+       background:var(--green-soft);color:var(--green);font-weight:700;display:grid;place-items:center;font-size:13px;border:1px solid var(--green-line)}
+  ol.steps li b{color:var(--ink)}
+  ol.steps ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
+  .callout{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:14.5px}
+  .callout.check{background:var(--green-soft);border-left:4px solid var(--green)}
+  .callout.warn{background:var(--red-soft);border-left:4px solid var(--red)}
+  .callout.tip{background:var(--amber-soft);border-left:4px solid var(--amber)}
+  .callout .t{font-weight:700;display:block;margin-bottom:2px}
+  .callout ul{margin:4px 0 0;padding-left:18px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--green-soft);font-weight:700}
+  td.c,th.c{text-align:center}
+  tfoot td{background:var(--green-soft);font-weight:700}
+  .choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+  .choices span{font-family:Consolas,"D2Coding",monospace;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+  .blanks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .blank{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+  .blank .no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;margin-right:6px}
+  .blank .q{font-weight:600}
+  .blank .h{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .flow{display:flex;align-items:stretch;gap:0;margin:14px 0;flex-wrap:wrap}
+  .flow .box{flex:1 1 0;min-width:120px;background:#fff;border:1px solid var(--green-line);border-radius:10px;padding:10px;text-align:center;font-size:13px}
+  .flow .box b{display:block;color:var(--green);font-size:14px}
+  .flow .box small{color:var(--muted)}
+  .flow .arr{align-self:center;color:var(--green);font-weight:700;padding:0 6px}
+  .tree{font-family:Consolas,"D2Coding",monospace;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;white-space:pre;overflow:auto;line-height:1.65}
+  .tree .c{color:var(--muted)}
+  .tree .q{color:var(--green);font-weight:700}
+  details{border:1px solid var(--line);border-radius:10px;background:#fff;margin:10px 0}
+  details summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none}
+  details summary::before{content:"▸ ";color:var(--green)}
+  details[open] summary::before{content:"▾ "}
+  details .in{padding:0 16px 12px;color:var(--ink)}
+  .done{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none}
+  .done input{width:18px;height:18px;accent-color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr} nav{position:relative;height:auto}
+    main{padding:24px 18px 80px} .meta{grid-template-columns:repeat(2,1fr)} .choices{grid-template-columns:repeat(2,1fr)} .blanks{grid-template-columns:1fr}
+  }
+  @media print{nav{display:none}.layout{display:block}main{max-width:none;padding:0}details{break-inside:avoid}details .in{display:block}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="nav">
+  <div class="brand">카페 예약 API 문제 안내</div>
+  <div class="sub">07. AI 서비스 백엔드 개발 · 50분</div>
+  <div class="group">시작하기</div>
+  <a href="#overview"><span class="n">i</span>과제 개요</a>
+  <a href="#structure"><span class="n">i</span>프로젝트 구조</a>
+  <a href="#rubric"><span class="n">i</span>평가 기준</a>
+  <div class="group">실습 단계</div>
+  <a href="#s0"><span class="n">0</span>환경 준비</a>
+  <a href="#s1"><span class="n">B-1</span>DB 연결·모델</a>
+  <a href="#s2"><span class="n">B-2</span>검사 스키마</a>
+  <a href="#s3"><span class="n">K-1</span>CRUD 함수</a>
+  <a href="#s4"><span class="n">K-2</span>REST 라우터</a>
+  <a href="#s5"><span class="n">K-3</span>앱 조립·SPA</a>
+  <a href="#s6"><span class="n">S</span>시연 시나리오</a>
+  <a href="#s7"><span class="n">7</span>제출</a>
+  <div class="progress">
+    완료한 단계 <b id="pc">0</b> / 8
+    <div class="bar"><i id="pb"></i></div>
+  </div>
+</nav>
+
+<main>
+<header class="hero" id="overview">
+  <span class="tag">실습평가 · 주관식(빈칸 + 코드블럭)</span>
+  <h1>코린이 카페 예약 REST API 백엔드 만들기</h1>
+  <p>FastAPI와 SQLAlchemy 2.0으로 MySQL 예약 테이블을 다루는 REST API를 만들고, Pydantic으로 서버 검사를 넣은 뒤, 한 페이지짜리 SPA 화면과 자동 테스트로 동작을 확인합니다.</p>
+  <div class="meta">
+    <div>수행시간<b>50분</b></div>
+    <div>빈칸 채우기<b>2문항</b></div>
+    <div>코드블럭<b>3문항</b></div>
+    <div>총점<b>100점</b></div>
+  </div>
+</header>
+
+<section>
+  <h2>요청 한 번이 지나가는 길</h2>
+  <p class="lead">화면에서 [예약하기]를 누르면 아래 순서로 파일을 거쳐 DB에 저장되고, 결과가 다시 화면으로 돌아옵니다. 각 칸이 어느 문항인지 기억해 두세요.</p>
+  <div class="flow">
+    <div class="box"><b>app.js</b>fetch 요청<br><small>K-3</small></div><div class="arr">→</div>
+    <div class="box"><b>main.py</b>앱 · 라우터 연결<br><small>K-3</small></div><div class="arr">→</div>
+    <div class="box"><b>schemas.py</b>서버 검사 (422)<br><small>B-2</small></div><div class="arr">→</div>
+    <div class="box"><b>routers</b>주소 · 상태 코드<br><small>K-2</small></div><div class="arr">→</div>
+    <div class="box"><b>crud.py</b>DB 작업<br><small>K-1</small></div><div class="arr">→</div>
+    <div class="box"><b>database · models</b>MySQL 테이블<br><small>B-1</small></div>
+  </div>
+  <table>
+    <thead><tr><th>메서드</th><th>주소</th><th>하는 일</th><th>성공</th><th>실패</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code class="k">/api/reservations</code></td><td>목록 (visit_date 쿼리로 날짜 필터)</td><td>200</td><td>–</td></tr>
+      <tr><td>GET</td><td><code class="k">/api/reservations/{id}</code></td><td>하나 조회</td><td>200</td><td>404</td></tr>
+      <tr><td>POST</td><td><code class="k">/api/reservations</code></td><td>등록</td><td>201</td><td>409 중복 · 422 검사</td></tr>
+      <tr><td>PUT</td><td><code class="k">/api/reservations/{id}</code></td><td>전체 수정</td><td>200</td><td>404 · 409 · 422</td></tr>
+      <tr><td>DELETE</td><td><code class="k">/api/reservations/{id}</code></td><td>삭제</td><td>204</td><td>404</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="structure">
+  <h2>프로젝트 구조</h2>
+  <p class="lead">제공 파일은 그대로 두고, 문항 표시가 있는 파일만 작성합니다. 프로젝트 폴더(cafe_reservation)에서 서버를 실행해야 합니다.</p>
+<div class="tree">cafe_reservation/
+├── requirements.txt          <span class="c">필요 패키지</span>                       <span class="q">[제공]</span>
+├── .env.example              <span class="c">DB 주소 예시 → .env 로 복사</span>       <span class="q">[제공]</span>
+├── schema.sql                <span class="c">DB · 전용 계정 · 테이블 생성 SQL</span>  <span class="q">[제공]</span>
+├── pytest.ini                <span class="c">pytest 설정</span>                       <span class="q">[제공]</span>
+├── app/
+│   ├── __init__.py
+│   ├── database.py           <span class="c">엔진 · 세션 · Base · get_db</span>       <span class="q">[B-1]</span>
+│   ├── models.py             <span class="c">reservations 테이블</span>              <span class="q">[B-1]</span>
+│   ├── schemas.py            <span class="c">요청 · 응답 검사</span>                  <span class="q">[B-2]</span>
+│   ├── crud.py               <span class="c">조회 · 중복 · 등록 · 수정 · 삭제</span>   <span class="q">[K-1]</span>
+│   ├── routers/
+│   │   ├── __init__.py
+│   │   └── reservations.py   <span class="c">/api/reservations 주소</span>           <span class="q">[K-2]</span>
+│   └── main.py               <span class="c">앱 조립 · 정적 파일 · 첫 화면</span>     <span class="q">[K-3]</span>
+├── static/
+│   ├── index.html · style.css <span class="c">예약 폼 + 목록 화면</span>            <span class="q">[제공]</span>
+│   └── app.js                <span class="c">fetch 로 API 호출 (폼 제출 부분)</span>  <span class="q">[K-3]</span>
+├── tests/test_reservations.py <span class="c">자동 테스트 16개</span>               <span class="q">[제공 · 검증]</span>
+├── docs/문제안내.html         <span class="c">이 문서</span>
+└── captures/                 <span class="c">pytest · 화면 캡처 제출</span></div>
+</section>
+
+<section id="rubric">
+  <h2>평가 기준</h2>
+  <table>
+    <thead><tr><th>평가항목</th><th>세부 평가기준</th><th class="c">배점</th><th>부분점수</th></tr></thead>
+    <tbody>
+      <tr><td><b>과제 요구사항 충족</b></td><td>5문항을 요구사항(함수명·주소·상태 코드·응답 형식)대로 작성, 서버 실행과 pytest 가 오류 없이 끝남</td><td class="c">20</td><td>문항당 4점 (실행 오류 2점)</td></tr>
+      <tr><td><b>핵심 기능 정확성</b></td><td>K-1~K-3 CRUD · REST 라우터 · 앱 조립과 SPA fetch 가 기대 결과를 냄</td><td class="c">36</td><td>문항당 12점</td></tr>
+      <tr><td><b>교과목 핵심기술 활용</b></td><td>B-1~B-2 SQLAlchemy 2.0 · Pydantic v2 API 를 보기에서 정확히 선택</td><td class="c">24</td><td>빈칸당 2점 × 12</td></tr>
+      <tr><td><b>결과 검증 및 문제 해결</b></td><td>시연 시나리오 5개 실행 후 기대 상태 코드·메시지와 비교</td><td class="c">10</td><td>시나리오당 2점</td></tr>
+      <tr><td><b>제출물 완성도</b></td><td>캡처, 코드 정리, .env · *.db 미포함</td><td class="c">10</td><td>4 / 3 / 3점</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">총점</td><td class="c">100</td><td></td></tr></tfoot>
+  </table>
+</section>
+
+<!-- ============ STEP 0 ============ -->
+<section id="s0" data-step>
+  <h2><span class="step">STEP 0</span>환경 준비<span class="pts">제공 · 약 5분</span></h2>
+  <p class="lead">패키지를 설치하고 DB를 준비합니다. MySQL이 없으면 SQLite로 진행해도 이후 단계가 똑같이 동작합니다.</p>
+  <div class="files"><span class="file">requirements.txt</span><span class="file">schema.sql</span><span class="file">.env.example</span></div>
+  <div class="card">
+  <ol class="steps">
+    <li><b>가상환경</b>을 만들고 requirements.txt의 패키지를 설치합니다. (MySQL 8 로그인 방식 때문에 cryptography가 포함되어 있습니다.)</li>
+    <li><b>MySQL 사용 시</b>: MySQL Workbench에서 root로 schema.sql 전체를 실행합니다. corin_cafe DB, 전용 계정 cafe_user, reservations 테이블이 생깁니다.</li>
+    <li><b>.env.example을 복사해 .env</b>로 이름을 바꾸고 DATABASE_URL의 아이디·비밀번호를 schema.sql의 계정과 맞춥니다.</li>
+    <li><b>MySQL이 없으면</b> .env의 DATABASE_URL을 SQLite 줄로 바꿉니다. 서버를 실행하면 cafe.db 파일이 생깁니다.</li>
+  </ol>
+  </div>
+  <div class="callout warn"><span class="t">자주 하는 실수</span>
+    <ul><li>.env 대신 .env.example을 고쳐 놓고 설정이 안 먹는다고 질문함 (서버가 읽는 파일은 .env)</li>
+        <li>윈도우에서 확장자가 숨겨져 .env.txt로 저장됨</li>
+        <li>schema.sql의 계정 비밀번호와 .env의 비밀번호가 달라 Access denied(1045)</li></ul></div>
+  <label class="done"><input type="checkbox"> STEP 0 완료</label>
+</section>
+
+<!-- ============ B-1 ============ -->
+<section id="s1" data-step>
+  <h2><span class="step">B-1</span>SQLAlchemy 2.0 DB 연결과 ORM 모델<span class="pts">12점 · 빈칸 6개</span></h2>
+  <p class="lead">DB 연결 엔진과 세션 공장을 만들고, 요청마다 세션을 빌려주는 함수와 예약 테이블 클래스를 완성합니다.</p>
+  <div class="files"><span class="file">app/database.py</span><span class="file">app/models.py</span></div>
+  <h3>먼저 이해할 개념</h3>
+  <div class="flow">
+    <div class="box"><b>.env</b><small>DATABASE_URL</small></div><div class="arr">→</div>
+    <div class="box"><b>엔진</b><small>실제 연결</small></div><div class="arr">→</div>
+    <div class="box"><b>세션 공장</b><small>창구 찍어 내기</small></div><div class="arr">→</div>
+    <div class="box"><b>get_db</b><small>요청마다 빌려주고 닫기</small></div>
+  </div>
+  <div class="card">
+    <p style="margin-top:0"><b>ORM 모델</b>은 클래스 하나가 테이블 하나, 클래스 변수 하나가 컬럼 하나입니다. SQLAlchemy 2.0에서는 <code class="k">이름: Mapped[타입] = mapped_column(...)</code> 형태로 쓰고, 기본은 NOT NULL입니다. NULL을 허용하려면 타입 힌트를 한 번 감쌉니다.</p>
+    <p style="margin-bottom:0">HTML 폼의 입력 칸과 컬럼은 1:1로 대응합니다. 단, 동의 체크박스(agree)는 검사에만 쓰고 저장하지 않습니다.</p>
+  </div>
+  <h3>빈칸별 풀이 단서</h3>
+  <div class="blanks">
+    <div class="blank"><span class="no">①</span><span class="q">엔진 생성 함수</span><div class="h">DB 주소를 받아 실제 연결을 담당하는 엔진을 만듭니다. import 줄과 대입 줄 두 곳에 같은 답이 들어갑니다.</div></div>
+    <div class="blank"><span class="no">②</span><span class="q">세션 공장</span><div class="h">bind=engine을 받아, 호출할 때마다 새 세션을 만들어 주는 공장입니다. 이미 만든 공장을 감싸는 도구와 구분하세요.</div></div>
+    <div class="blank"><span class="no">③</span><span class="q">2.0 방식 부모 클래스</span><div class="h">class Base(…)의 괄호에 들어가는 "클래스"입니다. 옛 방식은 함수를 호출해 Base를 만들었기 때문에 괄호에 쓸 수 없습니다.</div></div>
+    <div class="blank"><span class="no">④</span><span class="q">세션 빌려주기</span><div class="h">세션을 라우터에 넘긴 뒤 응답이 끝나면 다시 돌아와 finally에서 닫아야 합니다. 함수를 바로 끝내는 키워드가 아닙니다.</div></div>
+    <div class="blank"><span class="no">⑤</span><span class="q">NULL 허용 타입 힌트</span><div class="h">email · menu · memo처럼 비워도 되는 칸을 표시합니다. import 줄과 세 컬럼 모두 같은 답입니다.</div></div>
+    <div class="blank"><span class="no">⑥</span><span class="q">테이블 이름 지정</span><div class="h">클래스 맨 위에 DB 안의 테이블 이름 "reservations"를 적는 특별한 클래스 변수입니다.</div></div>
+  </div>
+  <h3>보기</h3>
+  <div class="choices">
+    <span>ⓐ create_engine</span><span>ⓑ sessionmaker</span><span>ⓒ scoped_session</span><span>ⓓ DeclarativeBase</span><span>ⓔ declarative_base</span>
+    <span>ⓕ yield</span><span>ⓖ return</span><span>ⓗ Optional</span><span>ⓘ __tablename__</span><span>ⓙ __table_args__</span>
+  </div>
+  <div class="callout check"><span class="t">확인 포인트</span>
+    <ul><li>서버를 처음 실행하면 reservations 테이블이 자동으로 만들어지는지 (MySQL Workbench에서 새로고침)</li>
+        <li>.env 비밀번호를 일부러 틀리면 OperationalError (1045, Access denied)가 나는지</li></ul></div>
+  <label class="done"><input type="checkbox"> B-1 완료</label>
+</section>
+
+<!-- ============ B-2 ============ -->
+<section id="s2" data-step>
+  <h2><span class="step">B-2</span>Pydantic v2 서버 검사 스키마<span class="pts">12점 · 빈칸 6개</span></h2>
+  <p class="lead">HTML의 required · pattern · min · max는 개발자 도구로 끌 수 있습니다. 같은 규칙을 서버에서 다시 검사해 잘못된 요청을 422로 막습니다.</p>
+  <div class="files"><span class="file">app/schemas.py</span></div>
+  <h3>먼저 이해할 개념 — 클래스 상속 구조</h3>
+  <div class="card">
+    <ol class="steps">
+      <li><b>ReservationFields</b>: 모든 칸과 기본 검사 (길이, 형식, 범위, 허용 값)</li>
+      <li><b>ReservationIn</b>: 위 + 날짜·시간 규칙 (지난 날짜 금지, 09:00~21:00, 30분 단위)</li>
+      <li><b>ReservationCreate</b>: 위 + 개인정보 동의(agree) / <b>ReservationUpdate</b>: 그대로</li>
+      <li><b>ReservationOut</b>: Fields + id · created_at. In이 아니라 Fields를 상속하는 이유는 지난 날짜 예약도 목록에 보여야 하기 때문입니다.</li>
+    </ol>
+  </div>
+  <h3>빈칸별 풀이 단서</h3>
+  <div class="blanks">
+    <div class="blank"><span class="no">①</span><span class="q">값 제한 타입</span><div class="h">좌석·메뉴처럼 정해진 문자열만 허용합니다. HTML radio·select의 value 목록과 똑같이 맞춥니다.</div></div>
+    <div class="blank"><span class="no">②</span><span class="q">정규식 인자</span><div class="h">Field 안에서 010-1234-5678 형식을 검사하는 Pydantic v2의 인자 이름입니다.</div></div>
+    <div class="blank"><span class="no">③</span><span class="q">최솟값 인자</span><div class="h">인원은 1명 "이상"이어야 합니다. "초과"를 쓰면 1명 예약이 막힙니다.</div></div>
+    <div class="blank"><span class="no">④</span><span class="q">검사 데코레이터</span><div class="h">칸 이름을 받아 직접 만든 검사 함수를 연결하는 Pydantic v2 데코레이터입니다. 아래에 @classmethod가 함께 붙습니다.</div></div>
+    <div class="blank"><span class="no">⑤</span><span class="q">검사 실패 예외</span><div class="h">검사 함수 안에서 발생시키면 FastAPI가 422로 바꿔 줍니다. 상태 코드를 직접 정하는 FastAPI 예외가 아닙니다.</div></div>
+    <div class="blank"><span class="no">⑥</span><span class="q">ORM 객체 변환 옵션</span><div class="h">SQLAlchemy 객체를 그대로 응답 모델로 바꿔 주는 v2 설정 이름입니다. v1에서는 이름이 달랐습니다.</div></div>
+  </div>
+  <h3>보기</h3>
+  <div class="choices">
+    <span>ⓐ Literal</span><span>ⓑ pattern</span><span>ⓒ ge</span><span>ⓓ gt</span><span>ⓔ field_validator</span>
+    <span>ⓕ validator</span><span>ⓖ ValueError</span><span>ⓗ HTTPException</span><span>ⓘ from_attributes</span><span>ⓙ orm_mode</span>
+  </div>
+  <div class="callout check"><span class="t">확인 포인트</span>
+    <ul><li>/docs에서 people을 9로 보내면 422가 오고, detail의 loc가 ["body","people"]인지</li>
+        <li>개발자 도구로 전화번호 input의 pattern을 지우고 01012345678로 예약해도 서버가 422로 막는지</li></ul></div>
+  <label class="done"><input type="checkbox"> B-2 완료</label>
+</section>
+
+<!-- ============ K-1 ============ -->
+<section id="s3" data-step>
+  <h2><span class="step">K-1</span>CRUD 함수<span class="pts">12점 · 약 10분</span></h2>
+  <p class="lead">DB 작업을 라우터에서 분리해 crud.py에 모읍니다. 그러면 "주소·상태 코드"와 "DB 작업"을 따로 고치고 테스트할 수 있습니다.</p>
+  <div class="files"><span class="file">app/crud.py</span></div>
+  <h3>함수별 작성 단계</h3>
+  <div class="card">
+  <ol class="steps">
+    <li><b>list_reservations</b> — 전체를 조회하는 select 문을 만들고, 날짜가 주어지면 그 날짜 조건을 붙인 뒤, 날짜 → 시간 순으로 정렬해 객체 리스트로 반환합니다.</li>
+    <li><b>find_duplicate</b> — 전화번호 · 날짜 · 시간이 <b>모두</b> 같은 예약을 찾습니다. exclude_id가 있으면 그 id는 빼고 찾습니다(수정할 때 자기 자신을 중복으로 세지 않기 위해). 첫 번째 결과 하나를 반환합니다.</li>
+    <li><b>create_reservation</b> — 요청 데이터를 딕셔너리로 바꿀 때 agree는 뺍니다. 그 값으로 Reservation 객체를 만들고 <b>추가 → 저장 확정 → 다시 읽기</b> 순서로 처리합니다.
+      <ul><li>다시 읽어야 DB가 만든 id와 created_at이 객체에 채워집니다.</li></ul></li>
+    <li><b>update_reservation</b> — 요청 데이터의 (칸 이름, 값)을 하나씩 꺼내 객체에 대입한 뒤 저장 확정 → 다시 읽기.</li>
+  </ol>
+  </div>
+  <div class="callout tip"><span class="t">ORM이 SQL을 대신 써 준다</span>
+    엔진을 만들 때 echo 옵션을 켜면 등록할 때 실제 INSERT 문이, 목록을 볼 때 SELECT … ORDER BY 문이 터미널에 보입니다.</div>
+  <div class="callout warn"><span class="t">자주 하는 실수</span>
+    <ul><li>저장 확정을 빠뜨려 응답은 성공인데 DB에는 없음</li><li>agree를 빼지 않아 TypeError (agree 컬럼 없음)</li><li>중복 조건을 하나라도 빠뜨려 다른 시간 예약까지 409로 막힘</li></ul></div>
+  <table>
+    <thead><tr><th>채점 항목</th><th>내용</th><th class="c">점수</th></tr></thead>
+    <tbody>
+      <tr><td>K1-1</td><td>목록: 날짜 조건(있을 때만) + 날짜·시간 정렬</td><td class="c">3</td></tr>
+      <tr><td>K1-2</td><td>중복: 세 조건 + exclude_id 제외 + 첫 번째 결과</td><td class="c">3</td></tr>
+      <tr><td>K1-3</td><td>등록: agree 제외 + 추가·확정·다시 읽기</td><td class="c">3</td></tr>
+      <tr><td>K1-4</td><td>수정: 모든 칸 덮어쓰기 + 확정·다시 읽기</td><td class="c">3</td></tr>
+    </tbody>
+  </table>
+  <label class="done"><input type="checkbox"> K-1 완료</label>
+</section>
+
+<!-- ============ K-2 ============ -->
+<section id="s4" data-step>
+  <h2><span class="step">K-2</span>REST API 라우터와 상태 코드<span class="pts">12점 · 약 10분</span></h2>
+  <p class="lead">주소는 명사(예약), 동작은 메서드, 결과는 상태 코드로 알려 줍니다. 목록 조회와 하나 조회는 제공되고, 등록 · 수정 · 삭제를 작성합니다.</p>
+  <div class="files"><span class="file">app/routers/reservations.py</span></div>
+  <div class="card">
+  <ol class="steps">
+    <li><b>get_or_404</b> — 하나 조회 함수로 찾고, 없으면 404 예외를 detail "예약을 찾을 수 없습니다."로 발생시킵니다. 조회·수정·삭제에서 재사용합니다.</li>
+    <li><b>등록</b> — POST, 응답 모델은 ReservationOut, 성공 상태 코드는 <b>201</b>. 중복이면 <b>409</b>와 "같은 시간에 이미 예약이 있습니다."</li>
+    <li><b>수정</b> — PUT /{reservation_id}. 먼저 get_or_404로 찾고(없으면 404), 자기 자신을 뺀 중복이면 409, 아니면 수정 결과를 돌려줍니다.</li>
+    <li><b>삭제</b> — DELETE /{reservation_id}, 성공 상태 코드 <b>204</b>. 찾아서 삭제한 뒤 <b>본문 없는</b> 응답을 돌려줍니다.</li>
+    <li>모든 함수는 세션을 get_db 의존성으로 받고, DB 작업은 crud 함수만 사용합니다.</li>
+  </ol>
+  </div>
+  <div class="callout warn"><span class="t">자주 하는 실수</span>
+    <ul><li>없는 예약에 200과 {"error": …}를 돌려줌 → 상태 코드로 알려야 함</li>
+        <li>204인데 JSON을 돌려주려 함 (204는 본문 없음)</li>
+        <li>prefix와 경로에 /를 중복해 /api/reservations//1 같은 주소가 생김</li>
+        <li>수정할 때 exclude_id를 빼먹어 자기 자신과 중복으로 판정 → 시간을 그대로 두고 인원만 바꿔도 409</li></ul></div>
+  <table>
+    <thead><tr><th>채점 항목</th><th>내용</th><th class="c">점수</th></tr></thead>
+    <tbody>
+      <tr><td>K2-1</td><td>없으면 404 + 지정 메시지</td><td class="c">3</td></tr>
+      <tr><td>K2-2</td><td>등록 201 + 중복 409</td><td class="c">3</td></tr>
+      <tr><td>K2-3</td><td>수정: 404 → 자기 자신 제외 중복 409 → 200</td><td class="c">3</td></tr>
+      <tr><td>K2-4</td><td>삭제 204, 본문 없음</td><td class="c">3</td></tr>
+    </tbody>
+  </table>
+  <label class="done"><input type="checkbox"> K-2 완료</label>
+</section>
+
+<!-- ============ K-3 ============ -->
+<section id="s5" data-step>
+  <h2><span class="step">K-3</span>앱 조립과 SPA 폼 제출<span class="pts">12점 · 약 10분</span></h2>
+  <p class="lead">main.py에서 테이블 · 라우터 · 정적 파일 · 첫 화면을 조립하고, app.js에서 폼 제출을 fetch로 API에 보냅니다.</p>
+  <div class="files"><span class="file">app/main.py</span><span class="file">static/app.js (폼 submit)</span></div>
+  <h3>Part A. main.py</h3>
+  <div class="card">
+  <ol class="steps">
+    <li>models에 정의한 테이블이 DB에 없으면 만듭니다. (있으면 그대로 두고, 컬럼을 추가해도 반영하지 않습니다.)</li>
+    <li>FastAPI 앱을 <b>app</b>이라는 이름으로 만듭니다. 제목은 "코린이 카페 예약 API", 버전은 "1.0.0"이며 제목은 /docs에 보입니다.</li>
+    <li>예약 라우터를 앱에 연결합니다.</li>
+    <li>/static 주소에 static 폴더를 정적 파일로 연결합니다. "/"에 연결하면 API 주소가 가려집니다.</li>
+    <li>GET "/"에서 index.html을 그대로 응답하고, 이 주소는 API 문서에서 숨깁니다.</li>
+  </ol>
+  </div>
+  <h3>Part B. app.js 폼 제출</h3>
+  <div class="card">
+  <ol class="steps">
+    <li>폼의 기본 동작(페이지 이동)을 막습니다. 이것이 SPA의 핵심입니다.</li>
+    <li>readForm()으로 값을 모읍니다. (빈 칸은 null, 인원은 숫자, 체크박스는 true/false로 이미 변환해 줍니다.)</li>
+    <li>수정 중이 아니면 POST, 수정 중이면 agree를 빼고 PUT으로 보냅니다. 두 경우 모두 JSON 본문과 Content-Type 헤더가 필요합니다.</li>
+    <li>실패 응답이면 errorText로 만든 문구를 오류로 보여 주고 끝냅니다. (422는 칸별 목록, 404·409는 문장 하나)</li>
+    <li>성공하면 완료 문구를 보여 주고, 폼을 새 예약 상태로 되돌린 뒤, 목록을 다시 불러옵니다.</li>
+  </ol>
+  </div>
+  <div class="callout warn"><span class="t">자주 하는 실수</span>
+    <ul><li>app 폴더 안에서 서버를 실행해 상대 import 오류 → 프로젝트 폴더에서 app.main:app으로 실행</li>
+        <li>Content-Type 헤더를 빼서 서버가 JSON으로 인식하지 못해 422</li>
+        <li>await를 빠뜨려 응답이 Promise로 남음</li></ul></div>
+  <table>
+    <thead><tr><th>채점 항목</th><th>내용</th><th class="c">점수</th></tr></thead>
+    <tbody>
+      <tr><td>K3-1</td><td>테이블 생성 + 앱 생성(제목·버전) + 라우터 연결</td><td class="c">3</td></tr>
+      <tr><td>K3-2</td><td>/static 연결 + / 첫 화면(문서에서 숨김)</td><td class="c">3</td></tr>
+      <tr><td>K3-3</td><td>POST/PUT 분기, JSON 본문·헤더, PUT 시 agree 제외</td><td class="c">3</td></tr>
+      <tr><td>K3-4</td><td>실패 처리 → 성공 문구 → 폼 초기화 → 목록 갱신</td><td class="c">3</td></tr>
+    </tbody>
+  </table>
+  <label class="done"><input type="checkbox"> K-3 완료</label>
+</section>
+
+<!-- ============ 시나리오 ============ -->
+<section id="s6" data-step>
+  <h2><span class="step">검증</span>시연 시나리오 S1~S5<span class="pts">10점 · 시나리오당 2점</span></h2>
+  <p class="lead">각 시나리오를 실행하고 결과를 엑셀 '시연 시나리오' 시트에 기록합니다. 개발자 도구 Network 탭을 켜 두면 메서드와 상태 코드를 바로 확인할 수 있습니다.</p>
+  <table>
+    <thead><tr><th class="c">No</th><th>시나리오</th><th>실행 내용</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="c">S1</td><td>서버 실행 · 주소</td><td>서버 실행 후 /, /docs, /static/app.js 열기</td><td>예약 화면 / 제목 "코린이 카페 예약 API" / 스크립트 원문 (모두 200)</td></tr>
+      <tr><td class="c">S2</td><td>등록 · 중복</td><td>홍길동, 010-1234-5678, 내일 14:30으로 두 번 예약</td><td>1회차 201 + 완료 문구, 2회차 409 "같은 시간에 이미 예약이 있습니다." / 응답에 agree 없음</td></tr>
+      <tr><td class="c">S3</td><td>서버 검사</td><td>개발자 도구로 전화번호 pattern 삭제 후 01012345678 / /docs에서 people=9</td><td>둘 다 422, 화면에 "· 전화번호 : …" 표시, loc ["body","people"]</td></tr>
+      <tr><td class="c">S4</td><td>수정 · 삭제 · 없음</td><td>[수정] → 인원 4 → [취소] → 같은 id 조회</td><td>PUT 200 "1번 예약이 수정되었습니다." → DELETE 204 → GET 404</td></tr>
+      <tr><td class="c">S5</td><td>자동 테스트 · DB</td><td>pytest -v / Workbench에서 SELECT * FROM reservations;</td><td>16 passed, 등록·수정·삭제 때마다 행이 바뀜 (SQLite는 목록 API로 확인)</td></tr>
+    </tbody>
+  </table>
+  <div class="callout tip"><span class="t">테스트는 실제 DB를 건드리지 않습니다</span>
+    테스트 파일은 app을 불러오기 전에 DB 주소를 테스트용 SQLite 파일로 바꿉니다. MySQL이 없어도 실행되고, 실제 예약 데이터도 지워지지 않습니다.</div>
+  <label class="done"><input type="checkbox"> 시나리오 검증 완료</label>
+</section>
+
+<!-- ============ 제출 ============ -->
+<section id="s7" data-step>
+  <h2><span class="step">STEP 7</span>제출<span class="pts">10점 · 제출물 완성도</span></h2>
+  <div class="card">
+  <ol class="steps">
+    <li>서버를 다시 실행하고 pytest -v로 <b>16 passed</b>를 확인합니다.</li>
+    <li>pytest 결과, SPA 화면(등록 후 목록)과 Network 탭을 <code class="k">captures/</code>에 캡처해 둡니다.</li>
+    <li>임시 코드와 불필요한 print를 정리합니다.</li>
+    <li><code class="k">.env</code>, <code class="k">*.db</code>, <code class="k">__pycache__</code>를 빼고 <b>07_AI서비스백엔드_카페예약_이름.zip</b>으로 압축합니다.</li>
+  </ol>
+  </div>
+  <label class="done"><input type="checkbox"> 제출 완료</label>
+</section>
+
+<footer>07. AI 서비스 백엔드 개발 · 코린이 카페 예약 API 실습평가 문제 안내 · 정답 코드는 포함하지 않습니다.</footer>
+</main>
+</div>
+
+<script>
+  // 단계 완료 체크 → 진행률 표시 (페이지 안에서만 유지)
+  const boxes = Array.from(document.querySelectorAll('.done input'));
+  const pc = document.getElementById('pc'), pb = document.getElementById('pb');
+  function update(){
+    const n = boxes.filter(b => b.checked).length;
+    pc.textContent = n; pb.style.width = (n / boxes.length * 100) + '%';
+  }
+  boxes.forEach(b => b.addEventListener('change', update));
+
+  // 현재 보고 있는 섹션을 목차에 표시
+  const links = Array.from(document.querySelectorAll('nav a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, {rootMargin: '-20% 0px -70% 0px'});
+  secs.forEach(s => io.observe(s));
+</script>
+</body>
+</html>
