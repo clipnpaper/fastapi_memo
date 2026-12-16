@@ -1,0 +1,27 @@
+# ==============================================================
+#  STEP 1. 프로젝트 구조와 준비  ·  requirements.txt
+# ==============================================================
+#  📍 학습 순서 : STEP 1 준비 → 2 DB 연결 → 3 모델 → 4 스키마 → 5 CRUD → 6 API 라우터 → 7 앱 조립 → 8 SPA 화면 → 9 실행·테스트
+#  🎯 이 파일의 역할 : 이 프로젝트에 필요한 파이썬 패키지 목록
+#  🔗 함께 보는 파일 : pip install -r requirements.txt 로 한 번에 설치
+#  📖 교안 : 교안.html 의 'STEP 1' 탭
+# ==============================================================
+# 설치 방법 : 프로젝트 폴더(cafe_reservation)에서
+#   pip install -r requirements.txt
+
+# 웹 프레임워크 (API 서버)
+fastapi
+# FastAPI 를 실행하는 서버 프로그램
+uvicorn[standard]
+# 파이썬 코드로 DB 를 다루는 ORM (2.0 문법 사용)
+sqlalchemy>=2.0
+# MySQL 접속 드라이버
+pymysql
+# MySQL 8 의 기본 로그인 방식(caching_sha2_password)에 필요
+cryptography
+# .env 파일의 설정값(DB 주소 등)을 읽어 오는 도구
+python-dotenv
+
+# 테스트용 (STEP 9)
+pytest
+httpx

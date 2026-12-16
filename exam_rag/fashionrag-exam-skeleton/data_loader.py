@@ -29,14 +29,23 @@ def setup_dataset():
 def save_images(dataset, dataset_folder=DATASET_FOLDER, num_images=NUM_IMAGES):
     """스트림에서 앞쪽 num_images 장을 JPEG 로 저장하고 저장한 장수를 반환합니다."""
     # 1) 저장 개수를 셀 변수 saved 를 0 으로 시작
+    saved = 0
     # 2) 스트림에서 "앞의 num_images 개만" 꺼내는 메서드로 반복 (번호 i 도 함께, i 는 0 부터)
     #    · dataset[i] 인덱스 접근 금지 (스트리밍 데이터셋)
+    for i, example in enumerate(dataset.take(num_images)):
     # 3) 샘플의 "image" 컬럼 꺼내기 → 이미 PIL.Image
+        image = example["image"]
     # 4) 저장 경로 : image_0001.jpg 형식 (번호는 1부터, 4자리 0 채우기)
+        file_path = os.path.join(dataset_folder, f"image_{i+1:04d}.jpg")
     # 5) RGB 로 변환 후 JPEG, quality=90 으로 저장 (RGBA·P 모드는 JPEG 저장 시 에러)
+        image.convert("RGB").save(file_path, format="JPEG", quality=90)
+        saved += 1
     # 6) saved 1 증가, 50장마다 " .... 50 / 500장 저장" 출력
+        if saved % 50 == 0:
+            print(f"... {saved} / {num_images}장 저장")
     # 7) "{saved}장의 이미지를 '{폴더}'에 저장완료!" 출력 후 saved 반환
-    pass
+    print(f"{saved}장의 이미지를 '{dataset_folder}에 저장완료!'")
+    return saved
 
 
 # =====================================================================

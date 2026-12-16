@@ -25,12 +25,20 @@ from utils import list_image_files, show_image_grid
 def setup_chroma_db(vdb_path=VDB_PATH, collection_name=COLLECTION_NAME):
     """CLIP 임베딩 함수를 연결한 Chroma 컬렉션을 생성(또는 기존 것 로드)해 반환합니다."""
     # ① 디스크(path=vdb_path)에 저장되는 클라이언트 생성 (메모리 전용 클라이언트는 오답)
+    chroma_client = chromadb.PersistentClient(path=vdb_path)
     # ② uris(파일 경로) → 이미지 배열로 읽어 주는 데이터 로더 생성
+    image_loader = ImageLoader()
     # ③ 텍스트·이미지를 같은 공간에 임베딩하는 CLIP 임베딩 함수 생성
+    clip = OpenCLIPEmbeddingFunction()
     # ④ "있으면 가져오고 없으면 생성" 하는 메서드로 컬렉션 생성
     #    인자 : name, embedding_function, data_loader
     # 5) 컬렉션 반환
-    pass
+    image_vdb = chroma_client.get_or_create_collection(
+        name=collection_name,
+        embedding_function=clip,
+        data_loader=image_loader,
+    )
+    return image_vdb
 
 
 # =====================================================================
@@ -58,7 +66,11 @@ def query_db(image_vdb, query, results=N_RESULTS):
     # ⑤ 텍스트 검색어 리스트를 받는 인자에 [query] 전달
     # 2) n_results 에 results 전달
     # ⑥ include 에 이미지 파일 경로 항목 + "distances"
-    pass
+    return image_vdb.query(
+        query_texts=[query],
+        n_results = results,
+        include=["uris","distances"],
+    )
 
 
 # =====================================================================
